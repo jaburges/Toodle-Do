@@ -1,0 +1,65 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to Toodle-Do",
+        "description": "Enter the server base URL without /v1. Use HTTPS unless Home Assistant connects over loopback.",
+        "data": {
+          "url": "Server URL",
+          "token": "Access token"
+        }
+      },
+      "lists": {
+        "title": "Choose lists",
+        "description": "Only selected lists will appear in Home Assistant. Their tasks and notes will be accessible to Home Assistant users. Leave sensitive lists unchecked.",
+        "data": {
+          "list_ids": "Lists to share"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reconnect to Toodle-Do",
+        "data": {
+          "token": "New access token"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Use an HTTPS base URL or a loopback address, without credentials, query, fragment or /v1.",
+      "invalid_auth": "The token was rejected or cannot read lists.",
+      "cannot_connect": "Check the server address, certificate and network connection.",
+      "select_lists": "Select at least one available list."
+    },
+    "abort": {
+      "already_configured": "This server is already configured. Use Reconfigure to change lists.",
+      "invalid_auth": "Access denied. Reauthenticate before changing lists.",
+      "cannot_connect": "Cannot reach Toodle-Do.",
+      "no_lists": "No shareable lists found. Create one on the server first.",
+      "reauth_successful": "Reconnected to Toodle-Do.",
+      "reconfigure_successful": "Updated the shared lists."
+    }
+  },
+  "services": {
+    "set_metadata": {
+      "name": "Set task metadata",
+      "description": "Update only the specified fields on a task in the selected list.",
+      "fields": {
+        "uid": {
+          "name": "Task ID",
+          "description": "The uid from the Get items action."
+        },
+        "priority": {
+          "name": "Priority",
+          "description": "Set this independently of the star."
+        },
+        "starred": {
+          "name": "Starred",
+          "description": "Add or remove the star."
+        },
+        "tags": {
+          "name": "Tags",
+          "description": "Replace all tags. Use an empty list to clear them."
+        }
+      }
+    }
+  }
+}

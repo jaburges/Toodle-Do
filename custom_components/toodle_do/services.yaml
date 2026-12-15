@@ -1,0 +1,21 @@
+set_metadata:
+  target:
+    entity:
+      domain: todo
+      integration: toodle_do
+  fields:
+    uid:
+      required: true
+      selector:
+        text:
+    priority:
+      selector:
+        select:
+          options: [low, normal, high, urgent]
+    starred:
+      selector:
+        boolean:
+    tags:
+      selector:
+        text:
+          multiple: true

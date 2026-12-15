@@ -1,0 +1,17 @@
+name: Toodle-Do
+slug: toodle_do
+version: "1.0.0"
+description: Self-hosted Toodle-Do task service for the local Home Assistant instance
+url: https://github.com/jaburges/Toodle-Do
+arch:
+  - amd64
+  - aarch64
+stage: experimental
+startup: services
+boot: auto
+backup: cold
+# Share Core's loopback, not a published LAN port. See the fixed bind in run.py.
+host_network: true
+options: {}
+schema:
+  token: password

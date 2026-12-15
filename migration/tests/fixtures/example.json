@@ -1,0 +1,58 @@
+{
+  "format": "toodle-do.graph.v1",
+  "accountType": "personal",
+  "accountId": "sample.owner",
+  "capturedAt": "2026-12-15T12:00:00+00:00",
+  "lists": [
+    {
+      "id": "list/1=",
+      "displayName": "Errands",
+      "isShared": true,
+      "tasks": [
+        {
+          "id": "a/b+",
+          "title": "Pick up café order #weekend",
+          "status": "notStarted",
+          "importance": "high",
+          "body": {"contentType": "text", "content": "Two coffees\nCheck receipt."},
+          "categories": ["Family", "Food"],
+          "tags": ["home"],
+          "startDateTime": {"dateTime": "2026-03-07T08:15:00.0000000", "timeZone": "Pacific Standard Time"},
+          "dueDateTime": {"dateTime": "2026-03-08T00:00:00.0000000", "timeZone": "Pacific Standard Time"},
+          "isReminderOn": true,
+          "reminderDateTime": {"dateTime": "2026-03-08T08:15:00.0000000", "timeZone": "America/Los_Angeles"},
+          "recurrence": {
+            "pattern": {"type": "weekly", "interval": 1, "daysOfWeek": ["sunday"]},
+            "range": {"type": "noEnd", "startDate": "2026-03-08"}
+          },
+          "checklistItems": [
+            {"id": "s/1", "displayName": "Call", "isChecked": true},
+            {"id": "s/2", "displayName": "Collect", "isChecked": false}
+          ],
+          "linkedResources": [
+            {"id": "ref", "applicationName": "Outlook", "externalId": "mail-42", "webUrl": "https://example.org/message"}
+          ],
+          "hasAttachments": true,
+          "attachments": [
+            {"id": "att/1", "name": "receipt.txt", "size": 3, "contentBytes": "YWJj"}
+          ]
+        },
+        {
+          "id": "b",
+          "title": "Submit claim",
+          "status": "completed",
+          "importance": "low",
+          "dueDateTime": {"dateTime": "2026-11-01T16:15:00", "timeZone": "Eastern Standard Time"},
+          "isReminderOn": false,
+          "reminderDateTime": {"dateTime": "2026-11-01T16:00:00", "timeZone": "Eastern Standard Time"},
+          "recurrence": {"pattern": {"type": "daily", "interval": 2}, "range": {"type": "numbered", "numberOfOccurrences": 3}},
+          "checklistItems": [],
+          "linkedResources": [],
+          "hasAttachments": true,
+          "attachments": [{"id": "missing", "name": "photo.jpg", "captureError": "HTTP 403"}]
+        }
+      ]
+    },
+    {"id": "list2", "displayName": "Work", "tasks": []}
+  ]
+}

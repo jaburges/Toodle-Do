@@ -1,0 +1,82 @@
+"""Manual local image test. Uses a disposable volume, random port and generated test secret."""
+
+import os
+import secrets
+import subprocess
+import time
+from contextlib import contextmanager
+from uuid import uuid4
+
+import httpx
+
+
+def docker(*args, **kwargs):
+    return subprocess.check_output(["docker", *args], text=True, **kwargs).strip()
+
+
+@contextmanager
+def instance(volume, token):
+    container = docker(
+        "run",
+        "-d",
+        "--pull=never",
+        "-p",
+        "127.0.0.1::8765",
+        "-v",
+        f"{volume}:/data",
+        "-e",
+        "TOODLE_TOKEN",
+        "-e",
+        "TOODLE_POLL_SECONDS=1",
+        "-e",
+        "TOODLE_QUIET_END=22:00",
+        "toodle-backend:local-test",
+        env={**os.environ, "TOODLE_TOKEN": token},
+    )
+    try:
+        assert docker("exec", container, "id", "-u") == "10001"
+        address = docker("port", container, "8765/tcp")
+        assert address.startswith("127.0.0.1:")
+        with httpx.Client(
+            base_url="http://" + address,
+            trust_env=False,
+            headers={"Authorization": f"Bearer {token}"},
+        ) as client:
+            for _ in range(100):
+                try:
+                    if client.get("/health").status_code == 200:
+                        break
+                except httpx.TransportError:
+                    pass
+                time.sleep(0.1)
+            else:
+                raise RuntimeError(docker("logs", container))
+            yield client
+    finally:
+        docker("stop", container)
+        docker("rm", container)
+
+
+def main():
+    token = secrets.token_urlsafe(32)
+    volume = docker("volume", "create", f"toodle-test-{uuid4().hex}")
+    try:
+        with instance(volume, token) as client:
+            body = {"title": "Persistent", "listId": "home", "dueAt": "2020-01-01T00:00:00Z"}
+            item = client.post("/v1/tasks", json=body).raise_for_status().json()
+            for _ in range(50):
+                if any(r["kind"] == "overdue" for r in client.get("/v1/alerts").json()):
+                    break
+                time.sleep(0.1)
+            else:
+                raise RuntimeError("Background scheduler did not record the overdue task")
+        with instance(volume, token) as client:
+            assert client.get("/v1/tasks").json() == [item]
+            assert len([r for r in client.get("/v1/alerts").json() if r["kind"] == "overdue"]) == 1
+        print("Passed: non-root runtime, health, background scheduler and volume recovery.")
+    finally:
+        docker("volume", "rm", volume)
+
+
+if __name__ == "__main__":
+    main()

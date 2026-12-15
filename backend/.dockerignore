@@ -1,0 +1,6 @@
+*
+!pyproject.toml
+!uv.lock
+!toodle/
+!toodle/*.py
+**/__pycache__

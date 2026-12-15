@@ -1,0 +1,26 @@
+services:
+  toodle-do:
+    image: ${TOODLE_IMAGE:-toodle-do:local}
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      TOODLE_TOKEN: ${TOODLE_TOKEN:?Set a private owner token of at least 32 characters}
+      TOODLE_DB: /data/toodle.db
+      TOODLE_TZ: ${TOODLE_TZ:-UTC}
+      TOODLE_MCP_HOSTS: ${TOODLE_MCP_HOSTS:-}
+      TOODLE_WEBHOOK_URL: ${TOODLE_WEBHOOK_URL:-}
+      TOODLE_DAILY_AT: ${TOODLE_DAILY_AT-08:00}
+      TOODLE_QUIET_START: ${TOODLE_QUIET_START:-22:00}
+      TOODLE_QUIET_END: ${TOODLE_QUIET_END:-07:00}
+    ports:
+      - "127.0.0.1:${TOODLE_PORT:-8765}:8765"
+    volumes:
+      - toodle-data:/data
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  toodle-data:

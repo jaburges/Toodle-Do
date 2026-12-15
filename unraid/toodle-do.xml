@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Container version="2">
+  <Name>Toodle-Do</Name>
+  <Repository>ghcr.io/jaburges/toodle-do:latest</Repository>
+  <Registry>https://github.com/jaburges/Toodle-Do/pkgs/container/toodle-do</Registry>
+  <Network>bridge</Network>
+  <Privileged>false</Privileged>
+  <Project>https://github.com/jaburges/Toodle-Do</Project>
+  <Support>https://github.com/jaburges/Toodle-Do/issues</Support>
+  <Overview>Self-hosted Toodle-Do API. Build locally before the first image release. Prepare writable appdata for the image user and configure an owner token. Listens on host loopback only; use a TLS proxy for remote access.</Overview>
+  <Category>Productivity:</Category>
+  <ExtraParams>--publish=127.0.0.1:8765:8765/tcp --cap-drop=ALL --security-opt=no-new-privileges:true</ExtraParams>
+  <Config Name="Database directory" Target="/data" Default="/mnt/user/appdata/toodle-do" Mode="rw" Description="Persistent local storage writable by the container user." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/toodle-do</Config>
+  <Config Name="Owner token" Target="TOODLE_TOKEN" Default="" Description="Private random value, at least 32 characters. Stored in the Unraid user template." Type="Variable" Display="always" Required="true" Mask="true"/>
+  <Config Name="Time zone" Target="TOODLE_TZ" Default="UTC" Description="IANA time zone for the scheduler, e.g. America/Los_Angeles." Type="Variable" Display="always" Required="true" Mask="false">UTC</Config>
+  <Config Name="Database file" Target="TOODLE_DB" Default="/data/toodle.db" Description="SQLite path inside the data mount." Type="Variable" Display="advanced" Required="true" Mask="false">/data/toodle.db</Config>
+</Container>

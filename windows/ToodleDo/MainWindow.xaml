@@ -1,0 +1,133 @@
+<Window x:Class="ToodleDo.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Toodle-Do" Width="1100" Height="760" MinWidth="770" MinHeight="540"
+    Style="{StaticResource {x:Type Window}}" WindowStartupLocation="CenterScreen"
+    PreviewKeyDown="Shortcut">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240"/>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
+        <Border BorderThickness="0,0,1,0" BorderBrush="{DynamicResource Edge}" Padding="14,20,14,12">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="6,0,6,14">
+                    <TextBlock Text="✓  Toodle-Do" FontSize="21" FontWeight="Bold" Foreground="{DynamicResource Green}"/>
+                    <TextBlock Text="Search all tasks" Margin="0,20,0,5" Foreground="{DynamicResource Soft}"/>
+                    <TextBox x:Name="Search" AutomationProperties.Name="Search all tasks" ToolTip="Ctrl+F" TextChanged="FilterChanged"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Button Content="＋  New list" Style="{StaticResource Action}" Click="NewList" Margin="0,6"/>
+                    <Border BorderBrush="{DynamicResource Edge}" BorderThickness="0,1,0,0" Padding="0,10,0,0">
+                        <Button x:Name="Account" Style="{StaticResource Action}" Click="ShowAccount"
+                                HorizontalContentAlignment="Stretch" AutomationProperties.Name="Profile and settings">
+                            <DockPanel>
+                                <Grid DockPanel.Dock="Left" Width="36" Height="36" Margin="0,0,10,0">
+                                    <Ellipse x:Name="Avatar" Fill="#FFE1B7"/>
+                                    <TextBlock x:Name="Initials" Foreground="#643813" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                                <TextBlock Text="⌃" DockPanel.Dock="Right" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="OwnerName" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                            </DockPanel>
+                        </Button>
+                    </Border>
+                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel x:Name="Navigation"/>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+        <DockPanel Grid.Column="1" Background="{DynamicResource Background}">
+            <Grid x:Name="Hero" DockPanel.Dock="Top" Height="160" ClipToBounds="True">
+                <Canvas x:Name="Scene" Width="490" Height="160" HorizontalAlignment="Right" IsHitTestVisible="False">
+                    <Ellipse x:Name="Sun" Canvas.Top="32" Canvas.Left="316" Width="68" Height="68"/>
+                    <Ellipse x:Name="Moon" Canvas.Top="24" Canvas.Left="333" Width="62" Height="62"/>
+                    <Path x:Name="Birds" StrokeThickness="2" Data="M222 45 q7 -3 11 4 q4 -8 12 -6 M264 29 q6 -2 9 4 q4 -6 11 -5 M259 61 q4 -2 8 3 q3 -5 8 -4"/>
+                    <Path Fill="#CEFFFFFF" Data="M370 60 Q378 51 389 52 Q401 34 417 48 Q431 47 436 54 Q449 53 456 60Z"/>
+                    <Path x:Name="Far" Data="M0 160 L132 111 177 122 232 92 257 103 297 70 338 106 387 79 415 92 457 69 490 83 V160Z"/>
+                    <Path x:Name="Mid" Data="M0 160 Q79 109 162 131 Q242 103 285 114 L330 124 Q400 97 436 110 L490 89 V160Z"/>
+                    <Path x:Name="Lake" Data="M119 160 L287 121 H431 L380 160Z"/>
+                    <Path x:Name="Shimmer" StrokeThickness="2" Data="M326 126h35 M331 132h23 M309 139h33 M325 146h17"/>
+                    <Path x:Name="Near" Data="M0 160 Q121 153 163 131 Q211 105 301 128 Q256 133 222 160Z M490 98 Q428 107 379 126 L423 135 344 160 H490Z"/>
+                    <Path x:Name="Pines" Data="M0 160 Q137 131 202 143 L272 160Z M490 115 Q443 123 393 143 L320 160 H490Z
+                        M172 110 l-7 15 4 -2 -6 12 5 -2 -6 13 h20 l-6 -13 5 2 -6 -12 4 2Z
+                        M443 56 l-14 29 7 -3 -12 22 8 -3 -10 22 h41 l-11 -22 9 3 -12 -22 7 3Z
+                        M408 94 l-10 19 6 -2 -9 15 6 -2 -8 16 h29 l-7 -16 6 2 -9 -15 6 2Z
+                        M470 84 l-11 21 5 -2 -10 22 h32 l-10 -22 5 2Z"/>
+                </Canvas>
+                <StackPanel Margin="28,22,260,0">
+                    <TextBlock x:Name="Heading" FontSize="31" FontWeight="Bold" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="Today" Margin="0,5,0,9"/>
+                    <TextBlock x:Name="Remaining" FontWeight="SemiBold"/>
+                </StackPanel>
+            </Grid>
+            <DockPanel DockPanel.Dock="Bottom" Margin="22,10">
+                <Button x:Name="SyncButton" DockPanel.Dock="Right" Click="SyncClicked" Style="{StaticResource Action}" Content="Sync now"/>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="Status" TextWrapping="Wrap" Foreground="{DynamicResource Soft}" AutomationProperties.LiveSetting="Polite"/>
+                    <TextBlock x:Name="Alerts" TextWrapping="Wrap" Foreground="{DynamicResource Red}"/>
+                </StackPanel>
+            </DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="22,18,22,10">
+                <Button Content="＋ Add task" DockPanel.Dock="Right" Click="QuickAdd" Margin="10,0,0,0"
+                        Style="{StaticResource Primary}" AutomationProperties.Name="Add task"/>
+                <Grid>
+                    <TextBox x:Name="Entry" AutomationProperties.Name="New task title" ToolTip="Type a title and press Enter · Ctrl+N"
+                             KeyDown="EntryKey" VerticalContentAlignment="Center" MaxLength="4096"/>
+                    <TextBlock Text="Add a task  ·  Ctrl+N" IsHitTestVisible="False" VerticalAlignment="Center"
+                               Margin="12,0" Foreground="{DynamicResource Soft}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=Entry}" Value="">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="24,0,24,10">
+                <ComboBox x:Name="Sort" DockPanel.Dock="Right" SelectionChanged="SortChanged" SelectedIndex="0"
+                          AutomationProperties.Name="Sort by">
+                    <ComboBoxItem Content="Due date"/><ComboBoxItem Content="Priority"/><ComboBoxItem Content="Title"/>
+                </ComboBox>
+                <CheckBox x:Name="Completed" Content="Show completed" IsChecked="True" Click="ToggleCompleted" VerticalAlignment="Center"/>
+            </DockPanel>
+            <Grid Margin="22,0">
+                <TextBlock x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="{DynamicResource Soft}"/>
+                <ListBox x:Name="Rows" Background="Transparent" BorderThickness="0" HorizontalContentAlignment="Stretch"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Tasks">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="{DynamicResource Paper}" BorderBrush="{DynamicResource Edge}" BorderThickness="1"
+                                    CornerRadius="13" Padding="12,5" Margin="0,2">
+                                <DockPanel>
+                                    <CheckBox DockPanel.Dock="Left" VerticalAlignment="Center" IsChecked="{Binding Item.Done, Mode=OneWay}"
+                                              AutomationProperties.Name="{Binding CompleteLabel}" Click="ToggleTask" MinWidth="28"/>
+                                    <Button DockPanel.Dock="Right" FontSize="23" Foreground="{DynamicResource Honey}" Content="{Binding Star}"
+                                            AutomationProperties.Name="{Binding StarLabel}" Style="{StaticResource Action}" Click="ToggleStar"/>
+                                    <Button Style="{StaticResource Action}" HorizontalContentAlignment="Stretch" Click="OpenTask"
+                                            AutomationProperties.Name="{Binding Item.Title}">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Item.Title}" FontSize="16" TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource Ink}" TextDecorations="{Binding Decoration}"/>
+                                            <WrapPanel Margin="0,6,0,0">
+                                                <TextBlock Text="{Binding Glyph}" FontFamily="Segoe MDL2 Assets" Foreground="{Binding Color}"
+                                                           Margin="0,2,5,0" FontSize="13"/>
+                                                <TextBlock Text="{Binding Source}" Foreground="{Binding Color}" FontSize="13" Margin="0,0,10,0"/>
+                                                <TextBlock Text="{Binding Detail}" Foreground="{Binding Tone}" FontWeight="Normal" FontSize="13" TextWrapping="Wrap"/>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Button>
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
+        </DockPanel>
+    </Grid>
+</Window>

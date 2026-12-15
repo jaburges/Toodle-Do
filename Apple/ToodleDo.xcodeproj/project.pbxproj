@@ -1,0 +1,1101 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0C737BB0B956D018155AB670 /* TaskFields.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55BEC2EF37C469FAAECD4C33 /* TaskFields.swift */; };
+		10410AC4299E81437B88F87D /* AppleReminderCopies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A52FFB651BE8DD49350822B /* AppleReminderCopies.swift */; };
+		137E281AF8F98769F578B70F /* Validation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2912AB77D4A135B078BA1445 /* Validation.swift */; };
+		15653CB0B92FEFB6A52343E6 /* DayHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4D8EF600232810593A2610 /* DayHeader.swift */; };
+		181BA6DD1FA25A4635CADD8A /* ReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18B5B7E5AD41C53C575F4FC8 /* ReminderService.swift */; };
+		278000DDB51C8C272A0093AE /* VaultFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 810F40E99C531185D39AEF6B /* VaultFiles.swift */; };
+		27F3D473A1315C423C681C3A /* DayHeader.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D4D8EF600232810593A2610 /* DayHeader.swift */; };
+		2A73123E2314211D555EF3AD /* ToodleWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 6BCFB6342DF72328E1168F42 /* ToodleWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		2CE7D495217D2E254A9A39CF /* ToodleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54025EACE83CC4BAB13DDC18 /* ToodleApp.swift */; };
+		2F5A444E2D7C89836E2594A7 /* Validation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2912AB77D4A135B078BA1445 /* Validation.swift */; };
+		2F9267EAAA4479AEE7C7F9E8 /* AgentEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75B9C637E8A0B9FB24D4EC40 /* AgentEditor.swift */; };
+		31863F19836B10597A5AFF1E /* TaskEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4FB9A9E9827E582AA269A54 /* TaskEditor.swift */; };
+		34F71A623978C2BBEDE233B9 /* TaskEntities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31BAF295F8571A310687A27D /* TaskEntities.swift */; };
+		34F7F7327F2FD09CDCC42C00 /* ListSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = C631A28378CFB4481D56EE76 /* ListSettings.swift */; };
+		36D5517DF5EB52724849B046 /* DaybreakUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7BD9647A24AE3482474F4B43 /* DaybreakUITests.swift */; };
+		3A3B07D8AEAE6269ED1836CD /* StoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76BB1D1009B185EB7258EDA4 /* StoreTests.swift */; };
+		3AAF1AEF6B2B345E0E19BF85 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FC4A7908358766A0583BC2B /* WidgetSnapshot.swift */; };
+		3B653B83331672D118B1DD46 /* DaybreakLandscape.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA9B58E0F63BD3FA6F097B38 /* DaybreakLandscape.swift */; };
+		459DA2A17CFB2DA62526018F /* EditorForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27002E92CBB119FCEF1AC495 /* EditorForm.swift */; };
+		45BEBF0ACEE721622AEE2582 /* VaultRecovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE7EA0154E7BA1E0E616E617 /* VaultRecovery.swift */; };
+		46E05AA2EE45574B8E02A422 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B491114566EAAE85F676F1 /* Store.swift */; };
+		4F658A4E8FA754955B88FFB5 /* PrivateEditors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AD931A13B94F33DD06CEC32 /* PrivateEditors.swift */; };
+		5F27D9A61134FB942B51547B /* TaskEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4FB9A9E9827E582AA269A54 /* TaskEditor.swift */; };
+		5F3EC1F95962ED689BFEF794 /* TaskIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1473D784FE7336B37F0B7FF4 /* TaskIntents.swift */; };
+		5FAC140B39F52DDB9E3ED7E7 /* TaskEntities.swift in Sources */ = {isa = PBXBuildFile; fileRef = 31BAF295F8571A310687A27D /* TaskEntities.swift */; };
+		60BE3439FF63695E6F151249 /* TaskFields.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55BEC2EF37C469FAAECD4C33 /* TaskFields.swift */; };
+		62C2A03BA3B38577B2B1A1EF /* VaultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E25FF74B850F8554478BD4 /* VaultView.swift */; };
+		6A2A63AA206AFCDE5F4BAC99 /* PrivateEditors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AD931A13B94F33DD06CEC32 /* PrivateEditors.swift */; };
+		712DB1984BB682490416B9D8 /* ToodleVault in Frameworks */ = {isa = PBXBuildFile; productRef = 1DFB48AD5801F398515C33FC /* ToodleVault */; };
+		71478CD323D17A186DED8591 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DDE1D427E1900122D5ACDC4 /* Models.swift */; };
+		7283C40FC270F243DAB9B107 /* TaskRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3813BE469BD370B3248BDE9A /* TaskRows.swift */; };
+		72B72BE3266443EAA04160A4 /* LocalVaultAgents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 505778E1FA4E569B87A36031 /* LocalVaultAgents.swift */; };
+		72EB696E38FB02D7782E24D5 /* TaskLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46B534C46FBCE1888AB55853 /* TaskLinks.swift */; };
+		735729A5010E9B713420758C /* ReminderService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18B5B7E5AD41C53C575F4FC8 /* ReminderService.swift */; };
+		7421252EC8B7C634402AF288 /* ToodleApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 54025EACE83CC4BAB13DDC18 /* ToodleApp.swift */; };
+		744567645275C316DC0D2AB0 /* DaybreakTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98E81B6A9EC3B8BC5A93346F /* DaybreakTests.swift */; };
+		752428D74C8F1887C79B491E /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC57AD837DC09B451023F24B /* Preferences.swift */; };
+		75CC4E45892F381005CE694C /* ProposalInboxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE7CCDA55D9F002F7969C6F /* ProposalInboxView.swift */; };
+		7805C2F0EFDED5199DB93987 /* SyncClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBE835E99F5FFE200F59A7E0 /* SyncClient.swift */; };
+		78496DC5EE37048621C35B41 /* WeatherSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CAF2C8C5F3BA55FD18EBC8F /* WeatherSettingsView.swift */; };
+		785BBFFE03416D3C2D5F528A /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FC4A7908358766A0583BC2B /* WidgetSnapshot.swift */; };
+		78AAC14570D7177675ABEB26 /* AgentSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F101D25EA6AD3B11D7D4BE10 /* AgentSettingsView.swift */; };
+		7D449C8CA021708AEAB0F5E5 /* Store.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04B491114566EAAE85F676F1 /* Store.swift */; };
+		7E5DC565A2290AEE5C3CBD30 /* OfflineState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 882914020C113F2948CB903C /* OfflineState.swift */; };
+		81096F0B03FD0C9690B6D5B6 /* ProposalInboxView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE7CCDA55D9F002F7969C6F /* ProposalInboxView.swift */; };
+		82899537D729F4E9DEFF8385 /* FieldsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D93898C5172E06AF82D9DE88 /* FieldsView.swift */; };
+		853DB863C96DD93A70628DD6 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F1895E36E188D5AA721565D2 /* Assets.xcassets */; };
+		8AAD8E06326FC7050C13EDAA /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DDE1D427E1900122D5ACDC4 /* Models.swift */; };
+		8DEF2F9A3C52A1B1A062D296 /* SyncClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = EBE835E99F5FFE200F59A7E0 /* SyncClient.swift */; };
+		90228C0D7772FD78E83E481F /* ToodleVault in Frameworks */ = {isa = PBXBuildFile; productRef = 24639F9E97FF7BC2FC8D768E /* ToodleVault */; };
+		90EA15692D04ABF0F8EEB1AF /* ProposalBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E9DFA53301574AE9A6ECCCA /* ProposalBanner.swift */; };
+		988C8261E2EFD423AC48F433 /* EditorInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB1C1B9B2AC584CAA828360C /* EditorInput.swift */; };
+		A925C01B4B7EC7196AF19630 /* TaskSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5D59D3F88A3D04ADDA3983 /* TaskSchedule.swift */; };
+		AB8FFF47B1264C9859CDEF0B /* AgentEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75B9C637E8A0B9FB24D4EC40 /* AgentEditor.swift */; };
+		AE9BAE250B21ED926933DFF0 /* OfflineState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 882914020C113F2948CB903C /* OfflineState.swift */; };
+		B4489A090F697963092283D0 /* VaultRecovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE7EA0154E7BA1E0E616E617 /* VaultRecovery.swift */; };
+		B5977FF0E2398D9A2DFABD31 /* TaskIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1473D784FE7336B37F0B7FF4 /* TaskIntents.swift */; };
+		B70D2395AE24D22C62F3F0E9 /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1BC080F8B67067EE28754C /* Account.swift */; };
+		B84638F85AC9619078190614 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A4E20B4BE0432E0CC87C6F5B /* PrivacyInfo.xcprivacy */; };
+		BCD6CB55ED411DEA512FF0AC /* AppleReminderCopies.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A52FFB651BE8DD49350822B /* AppleReminderCopies.swift */; };
+		BF022ACB4A5677F6094868DE /* DaybreakWeather.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E90CBC1FDCD543639FBB07 /* DaybreakWeather.swift */; };
+		C14A63456824454848ACC2E6 /* VaultFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 810F40E99C531185D39AEF6B /* VaultFiles.swift */; };
+		C72CD6AC28266CD23F834796 /* VaultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3E25FF74B850F8554478BD4 /* VaultView.swift */; };
+		D0298D4F6F9B70E09D066671 /* Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B1BC080F8B67067EE28754C /* Account.swift */; };
+		D175900331612AB0AA016123 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A4E20B4BE0432E0CC87C6F5B /* PrivacyInfo.xcprivacy */; };
+		D1C034A74DF4495900154237 /* AgentSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F101D25EA6AD3B11D7D4BE10 /* AgentSettingsView.swift */; };
+		D2A564C54229E911E97E85AE /* WeatherSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CAF2C8C5F3BA55FD18EBC8F /* WeatherSettingsView.swift */; };
+		D32427E93EDF9E9C141165F4 /* TaskSchedule.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5D59D3F88A3D04ADDA3983 /* TaskSchedule.swift */; };
+		D722137F6790B24F4695521E /* TaskLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 46B534C46FBCE1888AB55853 /* TaskLinks.swift */; };
+		E09C202897E1E103B3668474 /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC57AD837DC09B451023F24B /* Preferences.swift */; };
+		E2297FAB97A15057B5FE45FA /* EditorForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27002E92CBB119FCEF1AC495 /* EditorForm.swift */; };
+		E2CDA260BBA758EAB20F2545 /* DaybreakLandscape.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA9B58E0F63BD3FA6F097B38 /* DaybreakLandscape.swift */; };
+		E38C0AB8125E69114EA2FD42 /* ProposalBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E9DFA53301574AE9A6ECCCA /* ProposalBanner.swift */; };
+		E444F7FFF8DDCB1C45397433 /* FieldsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D93898C5172E06AF82D9DE88 /* FieldsView.swift */; };
+		E6E2EFA2CA6E7D5C1ED4EC36 /* Proposal.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1F3F830BD7781E7158E271D /* Proposal.swift */; };
+		E7B20A3C9518FCDA8C62A75B /* EditorInput.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB1C1B9B2AC584CAA828360C /* EditorInput.swift */; };
+		E92A8A69C9950EBE2D755051 /* Proposal.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1F3F830BD7781E7158E271D /* Proposal.swift */; };
+		EABCB83F640AD6ABA34CAB11 /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FC4A7908358766A0583BC2B /* WidgetSnapshot.swift */; };
+		F29C8C15555A62B607C4EF0F /* LocalVaultAgents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 505778E1FA4E569B87A36031 /* LocalVaultAgents.swift */; };
+		F35D380CD09567F9CC175B8C /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F1895E36E188D5AA721565D2 /* Assets.xcassets */; };
+		F6139B2FA96EE0C3B64D5364 /* TaskRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3813BE469BD370B3248BDE9A /* TaskRows.swift */; };
+		F9076BA3AD4B7BF872E6C5AB /* DayWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8F58C49589091C4BFD67156 /* DayWidget.swift */; };
+		FAEB64B5ECD7A26004343D72 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DDE1D427E1900122D5ACDC4 /* Models.swift */; };
+		FD49D25A7D4A62B3C7FCDBE2 /* DaybreakWeather.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1E90CBC1FDCD543639FBB07 /* DaybreakWeather.swift */; };
+		FEC45A40AA347D9F5BDFCD78 /* ListSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = C631A28378CFB4481D56EE76 /* ListSettings.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		9C7C9FECD452F3BC7C9166A6 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3137ABF748E618B97A82F23D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E02925011F053580D9E35A69;
+			remoteInfo = ToodlePhone;
+		};
+		D643AF84099245818A6B5CE8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3137ABF748E618B97A82F23D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B0E95E3EB7F93F63177D926F;
+			remoteInfo = ToodleMac;
+		};
+		EDF4D9D29D7A82BD8F61FCEB /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3137ABF748E618B97A82F23D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 95AF20A36473E42973B13BFE;
+			remoteInfo = ToodleWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		425B337F9D9F930A3AB74FDD /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				2A73123E2314211D555EF3AD /* ToodleWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0482F65539DDD31FCA1AD704 /* ToodleMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ToodleMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		04B491114566EAAE85F676F1 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
+		0A52FFB651BE8DD49350822B /* AppleReminderCopies.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleReminderCopies.swift; sourceTree = "<group>"; };
+		0AD931A13B94F33DD06CEC32 /* PrivateEditors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrivateEditors.swift; sourceTree = "<group>"; };
+		0FC4A7908358766A0583BC2B /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
+		1473D784FE7336B37F0B7FF4 /* TaskIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskIntents.swift; sourceTree = "<group>"; };
+		18B5B7E5AD41C53C575F4FC8 /* ReminderService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderService.swift; sourceTree = "<group>"; };
+		27002E92CBB119FCEF1AC495 /* EditorForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorForm.swift; sourceTree = "<group>"; };
+		2912AB77D4A135B078BA1445 /* Validation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Validation.swift; sourceTree = "<group>"; };
+		2F433FB807FDABE1C1703A83 /* ToodlePhone.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = ToodlePhone.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		31BAF295F8571A310687A27D /* TaskEntities.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskEntities.swift; sourceTree = "<group>"; };
+		3813BE469BD370B3248BDE9A /* TaskRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskRows.swift; sourceTree = "<group>"; };
+		46B534C46FBCE1888AB55853 /* TaskLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskLinks.swift; sourceTree = "<group>"; };
+		4B1BC080F8B67067EE28754C /* Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Account.swift; sourceTree = "<group>"; };
+		4D4D8EF600232810593A2610 /* DayHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayHeader.swift; sourceTree = "<group>"; };
+		505778E1FA4E569B87A36031 /* LocalVaultAgents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalVaultAgents.swift; sourceTree = "<group>"; };
+		54025EACE83CC4BAB13DDC18 /* ToodleApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToodleApp.swift; sourceTree = "<group>"; };
+		55BEC2EF37C469FAAECD4C33 /* TaskFields.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskFields.swift; sourceTree = "<group>"; };
+		6BCFB6342DF72328E1168F42 /* ToodleWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = ToodleWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		6E9DFA53301574AE9A6ECCCA /* ProposalBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProposalBanner.swift; sourceTree = "<group>"; };
+		75B9C637E8A0B9FB24D4EC40 /* AgentEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentEditor.swift; sourceTree = "<group>"; };
+		76BB1D1009B185EB7258EDA4 /* StoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreTests.swift; sourceTree = "<group>"; };
+		790294B8F659FEA98E82BDA3 /* ToodleTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ToodleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7BD9647A24AE3482474F4B43 /* DaybreakUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaybreakUITests.swift; sourceTree = "<group>"; };
+		810F40E99C531185D39AEF6B /* VaultFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultFiles.swift; sourceTree = "<group>"; };
+		882914020C113F2948CB903C /* OfflineState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineState.swift; sourceTree = "<group>"; };
+		8DDE1D427E1900122D5ACDC4 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		98E81B6A9EC3B8BC5A93346F /* DaybreakTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaybreakTests.swift; sourceTree = "<group>"; };
+		9CAF2C8C5F3BA55FD18EBC8F /* WeatherSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherSettingsView.swift; sourceTree = "<group>"; };
+		A4E20B4BE0432E0CC87C6F5B /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		ACE7CCDA55D9F002F7969C6F /* ProposalInboxView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProposalInboxView.swift; sourceTree = "<group>"; };
+		AD5D59D3F88A3D04ADDA3983 /* TaskSchedule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskSchedule.swift; sourceTree = "<group>"; };
+		B1E90CBC1FDCD543639FBB07 /* DaybreakWeather.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaybreakWeather.swift; sourceTree = "<group>"; };
+		C46938E6EBD13C3C7603A92D /* vault */ = {isa = PBXFileReference; lastKnownFileType = folder; name = vault; path = ../vault; sourceTree = SOURCE_ROOT; };
+		C4FB9A9E9827E582AA269A54 /* TaskEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskEditor.swift; sourceTree = "<group>"; };
+		C631A28378CFB4481D56EE76 /* ListSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListSettings.swift; sourceTree = "<group>"; };
+		CA9B58E0F63BD3FA6F097B38 /* DaybreakLandscape.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DaybreakLandscape.swift; sourceTree = "<group>"; };
+		CE7EA0154E7BA1E0E616E617 /* VaultRecovery.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultRecovery.swift; sourceTree = "<group>"; };
+		D3FE279366B7F9A84E050F04 /* ToodleUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = ToodleUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D93898C5172E06AF82D9DE88 /* FieldsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FieldsView.swift; sourceTree = "<group>"; };
+		E1F3F830BD7781E7158E271D /* Proposal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Proposal.swift; sourceTree = "<group>"; };
+		EB1C1B9B2AC584CAA828360C /* EditorInput.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorInput.swift; sourceTree = "<group>"; };
+		EBE835E99F5FFE200F59A7E0 /* SyncClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncClient.swift; sourceTree = "<group>"; };
+		F101D25EA6AD3B11D7D4BE10 /* AgentSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentSettingsView.swift; sourceTree = "<group>"; };
+		F1895E36E188D5AA721565D2 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F3E25FF74B850F8554478BD4 /* VaultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VaultView.swift; sourceTree = "<group>"; };
+		F8F58C49589091C4BFD67156 /* DayWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayWidget.swift; sourceTree = "<group>"; };
+		FC57AD837DC09B451023F24B /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		8D4F89BBCB7CFE75A5106229 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				712DB1984BB682490416B9D8 /* ToodleVault in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BDDA4AFA1E73F88330D30EFC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				90228C0D7772FD78E83E481F /* ToodleVault in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		1C19A1AEBC79523583D7DB7F /* Agents */ = {
+			isa = PBXGroup;
+			children = (
+				75B9C637E8A0B9FB24D4EC40 /* AgentEditor.swift */,
+				F101D25EA6AD3B11D7D4BE10 /* AgentSettingsView.swift */,
+				E1F3F830BD7781E7158E271D /* Proposal.swift */,
+				6E9DFA53301574AE9A6ECCCA /* ProposalBanner.swift */,
+				ACE7CCDA55D9F002F7969C6F /* ProposalInboxView.swift */,
+			);
+			path = Agents;
+			sourceTree = "<group>";
+		};
+		3A5764D2B25BEF482798041B /* App */ = {
+			isa = PBXGroup;
+			children = (
+				1C19A1AEBC79523583D7DB7F /* Agents */,
+				8FD3EAFC5445C479EA9BE68F /* Daybreak */,
+				BCEBEE07D5587F8C9E16604B /* Editors */,
+				E6AD6FFB482959A6AD55DE8E /* Private */,
+				A423DF153BC87ED7EFEFBE76 /* Scenery */,
+				4DC5A49D1DF1F87F1C3B2676 /* Store */,
+				E7250EA0D2DEC3132A7306CF /* System */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		4DC5A49D1DF1F87F1C3B2676 /* Store */ = {
+			isa = PBXGroup;
+			children = (
+				882914020C113F2948CB903C /* OfflineState.swift */,
+				04B491114566EAAE85F676F1 /* Store.swift */,
+				EBE835E99F5FFE200F59A7E0 /* SyncClient.swift */,
+				2912AB77D4A135B078BA1445 /* Validation.swift */,
+			);
+			path = Store;
+			sourceTree = "<group>";
+		};
+		80DBC103B409D5721D5501DB /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				C46938E6EBD13C3C7603A92D /* vault */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		84278EAE7848870BED04B4BE /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				8DDE1D427E1900122D5ACDC4 /* Models.swift */,
+				0FC4A7908358766A0583BC2B /* WidgetSnapshot.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		876B95B3D48671B1F48DFB98 = {
+			isa = PBXGroup;
+			children = (
+				F1895E36E188D5AA721565D2 /* Assets.xcassets */,
+				A4E20B4BE0432E0CC87C6F5B /* PrivacyInfo.xcprivacy */,
+				3A5764D2B25BEF482798041B /* App */,
+				80DBC103B409D5721D5501DB /* Packages */,
+				84278EAE7848870BED04B4BE /* Shared */,
+				AE5E546D6F374F182481FC0B /* Tests */,
+				B79DB90F45B991A5C9C40E8A /* UITests */,
+				C00EE586C96E6BBB7B0DE4AC /* Widget */,
+				D30DBDF2F73FAADA5D13F6AF /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		8FD3EAFC5445C479EA9BE68F /* Daybreak */ = {
+			isa = PBXGroup;
+			children = (
+				4B1BC080F8B67067EE28754C /* Account.swift */,
+				4D4D8EF600232810593A2610 /* DayHeader.swift */,
+				C631A28378CFB4481D56EE76 /* ListSettings.swift */,
+				FC57AD837DC09B451023F24B /* Preferences.swift */,
+				3813BE469BD370B3248BDE9A /* TaskRows.swift */,
+				54025EACE83CC4BAB13DDC18 /* ToodleApp.swift */,
+			);
+			path = Daybreak;
+			sourceTree = "<group>";
+		};
+		A423DF153BC87ED7EFEFBE76 /* Scenery */ = {
+			isa = PBXGroup;
+			children = (
+				CA9B58E0F63BD3FA6F097B38 /* DaybreakLandscape.swift */,
+				B1E90CBC1FDCD543639FBB07 /* DaybreakWeather.swift */,
+				9CAF2C8C5F3BA55FD18EBC8F /* WeatherSettingsView.swift */,
+			);
+			path = Scenery;
+			sourceTree = "<group>";
+		};
+		AE5E546D6F374F182481FC0B /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				98E81B6A9EC3B8BC5A93346F /* DaybreakTests.swift */,
+				76BB1D1009B185EB7258EDA4 /* StoreTests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		B79DB90F45B991A5C9C40E8A /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				7BD9647A24AE3482474F4B43 /* DaybreakUITests.swift */,
+			);
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		BCEBEE07D5587F8C9E16604B /* Editors */ = {
+			isa = PBXGroup;
+			children = (
+				27002E92CBB119FCEF1AC495 /* EditorForm.swift */,
+				EB1C1B9B2AC584CAA828360C /* EditorInput.swift */,
+				D93898C5172E06AF82D9DE88 /* FieldsView.swift */,
+				C4FB9A9E9827E582AA269A54 /* TaskEditor.swift */,
+				55BEC2EF37C469FAAECD4C33 /* TaskFields.swift */,
+				46B534C46FBCE1888AB55853 /* TaskLinks.swift */,
+				AD5D59D3F88A3D04ADDA3983 /* TaskSchedule.swift */,
+			);
+			path = Editors;
+			sourceTree = "<group>";
+		};
+		C00EE586C96E6BBB7B0DE4AC /* Widget */ = {
+			isa = PBXGroup;
+			children = (
+				F8F58C49589091C4BFD67156 /* DayWidget.swift */,
+			);
+			path = Widget;
+			sourceTree = "<group>";
+		};
+		D30DBDF2F73FAADA5D13F6AF /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0482F65539DDD31FCA1AD704 /* ToodleMac.app */,
+				2F433FB807FDABE1C1703A83 /* ToodlePhone.app */,
+				790294B8F659FEA98E82BDA3 /* ToodleTests.xctest */,
+				D3FE279366B7F9A84E050F04 /* ToodleUITests.xctest */,
+				6BCFB6342DF72328E1168F42 /* ToodleWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		E6AD6FFB482959A6AD55DE8E /* Private */ = {
+			isa = PBXGroup;
+			children = (
+				505778E1FA4E569B87A36031 /* LocalVaultAgents.swift */,
+				0AD931A13B94F33DD06CEC32 /* PrivateEditors.swift */,
+				810F40E99C531185D39AEF6B /* VaultFiles.swift */,
+				CE7EA0154E7BA1E0E616E617 /* VaultRecovery.swift */,
+				F3E25FF74B850F8554478BD4 /* VaultView.swift */,
+			);
+			path = Private;
+			sourceTree = "<group>";
+		};
+		E7250EA0D2DEC3132A7306CF /* System */ = {
+			isa = PBXGroup;
+			children = (
+				0A52FFB651BE8DD49350822B /* AppleReminderCopies.swift */,
+				18B5B7E5AD41C53C575F4FC8 /* ReminderService.swift */,
+				31BAF295F8571A310687A27D /* TaskEntities.swift */,
+				1473D784FE7336B37F0B7FF4 /* TaskIntents.swift */,
+			);
+			path = System;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0296259DAA457F3DB269FF7C /* ToodleTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 5B71D0C6093787A32EAE965F /* Build configuration list for PBXNativeTarget "ToodleTests" */;
+			buildPhases = (
+				760CD7EDEA35E24C9538293A /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8F23C83460C31656619E7734 /* PBXTargetDependency */,
+			);
+			name = ToodleTests;
+			packageProductDependencies = (
+			);
+			productName = ToodleTests;
+			productReference = 790294B8F659FEA98E82BDA3 /* ToodleTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		774932275128D1E694C3B18F /* ToodleUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = EC46BCDA9255E2BF01E4B6B1 /* Build configuration list for PBXNativeTarget "ToodleUITests" */;
+			buildPhases = (
+				98547B57283145FC7F883B91 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				7E68738145A3AD493F6F1A17 /* PBXTargetDependency */,
+			);
+			name = ToodleUITests;
+			packageProductDependencies = (
+			);
+			productName = ToodleUITests;
+			productReference = D3FE279366B7F9A84E050F04 /* ToodleUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		95AF20A36473E42973B13BFE /* ToodleWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C4E95440E9498DACC3650CA7 /* Build configuration list for PBXNativeTarget "ToodleWidgets" */;
+			buildPhases = (
+				34CC8848101080BD3F46ABC4 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ToodleWidgets;
+			packageProductDependencies = (
+			);
+			productName = ToodleWidgets;
+			productReference = 6BCFB6342DF72328E1168F42 /* ToodleWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		B0E95E3EB7F93F63177D926F /* ToodleMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 06C65E041763856A7BE7B157 /* Build configuration list for PBXNativeTarget "ToodleMac" */;
+			buildPhases = (
+				50EF1027CC744AD51F952CF6 /* Sources */,
+				C56C211E492E53E70DF67198 /* Resources */,
+				8D4F89BBCB7CFE75A5106229 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ToodleMac;
+			packageProductDependencies = (
+				1DFB48AD5801F398515C33FC /* ToodleVault */,
+			);
+			productName = ToodleMac;
+			productReference = 0482F65539DDD31FCA1AD704 /* ToodleMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+		E02925011F053580D9E35A69 /* ToodlePhone */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D2A5620FB35CFC71F4416783 /* Build configuration list for PBXNativeTarget "ToodlePhone" */;
+			buildPhases = (
+				6A7FDD5DBB8FCD45E2BD4297 /* Sources */,
+				A62CDA8C66BD2CB4E4876DEA /* Resources */,
+				BDDA4AFA1E73F88330D30EFC /* Frameworks */,
+				425B337F9D9F930A3AB74FDD /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				94844EE9AE43AA6B3532A9BA /* PBXTargetDependency */,
+			);
+			name = ToodlePhone;
+			packageProductDependencies = (
+				24639F9E97FF7BC2FC8D768E /* ToodleVault */,
+			);
+			productName = ToodlePhone;
+			productReference = 2F433FB807FDABE1C1703A83 /* ToodlePhone.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		3137ABF748E618B97A82F23D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					0296259DAA457F3DB269FF7C = {
+						DevelopmentTeam = X25R9XDCN3;
+						ProvisioningStyle = Automatic;
+					};
+					774932275128D1E694C3B18F = {
+						DevelopmentTeam = X25R9XDCN3;
+						ProvisioningStyle = Automatic;
+						TestTargetID = E02925011F053580D9E35A69;
+					};
+					95AF20A36473E42973B13BFE = {
+						DevelopmentTeam = X25R9XDCN3;
+						ProvisioningStyle = Automatic;
+					};
+					B0E95E3EB7F93F63177D926F = {
+						DevelopmentTeam = X25R9XDCN3;
+						ProvisioningStyle = Automatic;
+					};
+					E02925011F053580D9E35A69 = {
+						DevelopmentTeam = X25R9XDCN3;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 33B5309FCFDFD4262BDC5AED /* Build configuration list for PBXProject "ToodleDo" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 876B95B3D48671B1F48DFB98;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7C3825F5639DF0C33792B9B4 /* XCLocalSwiftPackageReference "../vault" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = D30DBDF2F73FAADA5D13F6AF /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B0E95E3EB7F93F63177D926F /* ToodleMac */,
+				E02925011F053580D9E35A69 /* ToodlePhone */,
+				0296259DAA457F3DB269FF7C /* ToodleTests */,
+				774932275128D1E694C3B18F /* ToodleUITests */,
+				95AF20A36473E42973B13BFE /* ToodleWidgets */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A62CDA8C66BD2CB4E4876DEA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F35D380CD09567F9CC175B8C /* Assets.xcassets in Resources */,
+				D175900331612AB0AA016123 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C56C211E492E53E70DF67198 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				853DB863C96DD93A70628DD6 /* Assets.xcassets in Resources */,
+				B84638F85AC9619078190614 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		34CC8848101080BD3F46ABC4 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F9076BA3AD4B7BF872E6C5AB /* DayWidget.swift in Sources */,
+				71478CD323D17A186DED8591 /* Models.swift in Sources */,
+				785BBFFE03416D3C2D5F528A /* WidgetSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		50EF1027CC744AD51F952CF6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B70D2395AE24D22C62F3F0E9 /* Account.swift in Sources */,
+				AB8FFF47B1264C9859CDEF0B /* AgentEditor.swift in Sources */,
+				78AAC14570D7177675ABEB26 /* AgentSettingsView.swift in Sources */,
+				10410AC4299E81437B88F87D /* AppleReminderCopies.swift in Sources */,
+				27F3D473A1315C423C681C3A /* DayHeader.swift in Sources */,
+				E2CDA260BBA758EAB20F2545 /* DaybreakLandscape.swift in Sources */,
+				FD49D25A7D4A62B3C7FCDBE2 /* DaybreakWeather.swift in Sources */,
+				E2297FAB97A15057B5FE45FA /* EditorForm.swift in Sources */,
+				988C8261E2EFD423AC48F433 /* EditorInput.swift in Sources */,
+				E444F7FFF8DDCB1C45397433 /* FieldsView.swift in Sources */,
+				34F7F7327F2FD09CDCC42C00 /* ListSettings.swift in Sources */,
+				F29C8C15555A62B607C4EF0F /* LocalVaultAgents.swift in Sources */,
+				8AAD8E06326FC7050C13EDAA /* Models.swift in Sources */,
+				AE9BAE250B21ED926933DFF0 /* OfflineState.swift in Sources */,
+				752428D74C8F1887C79B491E /* Preferences.swift in Sources */,
+				4F658A4E8FA754955B88FFB5 /* PrivateEditors.swift in Sources */,
+				E92A8A69C9950EBE2D755051 /* Proposal.swift in Sources */,
+				E38C0AB8125E69114EA2FD42 /* ProposalBanner.swift in Sources */,
+				81096F0B03FD0C9690B6D5B6 /* ProposalInboxView.swift in Sources */,
+				735729A5010E9B713420758C /* ReminderService.swift in Sources */,
+				7D449C8CA021708AEAB0F5E5 /* Store.swift in Sources */,
+				8DEF2F9A3C52A1B1A062D296 /* SyncClient.swift in Sources */,
+				31863F19836B10597A5AFF1E /* TaskEditor.swift in Sources */,
+				34F71A623978C2BBEDE233B9 /* TaskEntities.swift in Sources */,
+				60BE3439FF63695E6F151249 /* TaskFields.swift in Sources */,
+				B5977FF0E2398D9A2DFABD31 /* TaskIntents.swift in Sources */,
+				D722137F6790B24F4695521E /* TaskLinks.swift in Sources */,
+				F6139B2FA96EE0C3B64D5364 /* TaskRows.swift in Sources */,
+				D32427E93EDF9E9C141165F4 /* TaskSchedule.swift in Sources */,
+				2CE7D495217D2E254A9A39CF /* ToodleApp.swift in Sources */,
+				137E281AF8F98769F578B70F /* Validation.swift in Sources */,
+				C14A63456824454848ACC2E6 /* VaultFiles.swift in Sources */,
+				B4489A090F697963092283D0 /* VaultRecovery.swift in Sources */,
+				62C2A03BA3B38577B2B1A1EF /* VaultView.swift in Sources */,
+				D2A564C54229E911E97E85AE /* WeatherSettingsView.swift in Sources */,
+				3AAF1AEF6B2B345E0E19BF85 /* WidgetSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6A7FDD5DBB8FCD45E2BD4297 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D0298D4F6F9B70E09D066671 /* Account.swift in Sources */,
+				2F9267EAAA4479AEE7C7F9E8 /* AgentEditor.swift in Sources */,
+				D1C034A74DF4495900154237 /* AgentSettingsView.swift in Sources */,
+				BCD6CB55ED411DEA512FF0AC /* AppleReminderCopies.swift in Sources */,
+				15653CB0B92FEFB6A52343E6 /* DayHeader.swift in Sources */,
+				3B653B83331672D118B1DD46 /* DaybreakLandscape.swift in Sources */,
+				BF022ACB4A5677F6094868DE /* DaybreakWeather.swift in Sources */,
+				459DA2A17CFB2DA62526018F /* EditorForm.swift in Sources */,
+				E7B20A3C9518FCDA8C62A75B /* EditorInput.swift in Sources */,
+				82899537D729F4E9DEFF8385 /* FieldsView.swift in Sources */,
+				FEC45A40AA347D9F5BDFCD78 /* ListSettings.swift in Sources */,
+				72B72BE3266443EAA04160A4 /* LocalVaultAgents.swift in Sources */,
+				FAEB64B5ECD7A26004343D72 /* Models.swift in Sources */,
+				7E5DC565A2290AEE5C3CBD30 /* OfflineState.swift in Sources */,
+				E09C202897E1E103B3668474 /* Preferences.swift in Sources */,
+				6A2A63AA206AFCDE5F4BAC99 /* PrivateEditors.swift in Sources */,
+				E6E2EFA2CA6E7D5C1ED4EC36 /* Proposal.swift in Sources */,
+				90EA15692D04ABF0F8EEB1AF /* ProposalBanner.swift in Sources */,
+				75CC4E45892F381005CE694C /* ProposalInboxView.swift in Sources */,
+				181BA6DD1FA25A4635CADD8A /* ReminderService.swift in Sources */,
+				46E05AA2EE45574B8E02A422 /* Store.swift in Sources */,
+				7805C2F0EFDED5199DB93987 /* SyncClient.swift in Sources */,
+				5F27D9A61134FB942B51547B /* TaskEditor.swift in Sources */,
+				5FAC140B39F52DDB9E3ED7E7 /* TaskEntities.swift in Sources */,
+				0C737BB0B956D018155AB670 /* TaskFields.swift in Sources */,
+				5F3EC1F95962ED689BFEF794 /* TaskIntents.swift in Sources */,
+				72EB696E38FB02D7782E24D5 /* TaskLinks.swift in Sources */,
+				7283C40FC270F243DAB9B107 /* TaskRows.swift in Sources */,
+				A925C01B4B7EC7196AF19630 /* TaskSchedule.swift in Sources */,
+				7421252EC8B7C634402AF288 /* ToodleApp.swift in Sources */,
+				2F5A444E2D7C89836E2594A7 /* Validation.swift in Sources */,
+				278000DDB51C8C272A0093AE /* VaultFiles.swift in Sources */,
+				45BEBF0ACEE721622AEE2582 /* VaultRecovery.swift in Sources */,
+				C72CD6AC28266CD23F834796 /* VaultView.swift in Sources */,
+				78496DC5EE37048621C35B41 /* WeatherSettingsView.swift in Sources */,
+				EABCB83F640AD6ABA34CAB11 /* WidgetSnapshot.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		760CD7EDEA35E24C9538293A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				744567645275C316DC0D2AB0 /* DaybreakTests.swift in Sources */,
+				3A3B07D8AEAE6269ED1836CD /* StoreTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		98547B57283145FC7F883B91 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				36D5517DF5EB52724849B046 /* DaybreakUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		7E68738145A3AD493F6F1A17 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E02925011F053580D9E35A69 /* ToodlePhone */;
+			targetProxy = 9C7C9FECD452F3BC7C9166A6 /* PBXContainerItemProxy */;
+		};
+		8F23C83460C31656619E7734 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B0E95E3EB7F93F63177D926F /* ToodleMac */;
+			targetProxy = D643AF84099245818A6B5CE8 /* PBXContainerItemProxy */;
+		};
+		94844EE9AE43AA6B3532A9BA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 95AF20A36473E42973B13BFE /* ToodleWidgets */;
+			targetProxy = EDF4D9D29D7A82BD8F61FCEB /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		095B2E1F70E560D26CE3A682 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Widget.entitlements;
+				INFOPLIST_FILE = Config/Widget.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TOODLE_BUNDLE_ID).widgets";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		1FDBDC36FFACDAB4292A969D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TOODLE_BUNDLE_ID).uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = ToodlePhone;
+			};
+			name = Debug;
+		};
+		2C482648CD7B0054B7319F0E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = X25R9XDCN3;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TOODLE_BUNDLE_ID = com.burgess.toodledo;
+			};
+			name = Release;
+		};
+		4F0B370F55957950667FE0D3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Widget.entitlements;
+				INFOPLIST_FILE = Config/Widget.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TOODLE_BUNDLE_ID).widgets";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		57DF6A6D2EF1ED5BBED623C4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/Mac.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Config/Client.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Toodle-Do";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Unlock your encrypted private lists and backups.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to your self-hosted Toodle-Do server.";
+				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Create and update linked reminders for tasks you choose.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TOODLE_BUNDLE_ID)";
+				PRODUCT_MODULE_NAME = ToodleDo;
+				PRODUCT_NAME = "Toodle-Do";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		61CB3AA6AF292444BB0E92CD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/Phone.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Config/Client.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Toodle-Do";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Unlock your encrypted private lists and backups.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to your self-hosted Toodle-Do server.";
+				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Create and update linked reminders for tasks you choose.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TOODLE_BUNDLE_ID)";
+				PRODUCT_MODULE_NAME = ToodleDo;
+				PRODUCT_NAME = "Toodle-Do";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		69262CAB1B412BC13DF890A6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/Mac.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Config/Client.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Toodle-Do";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Unlock your encrypted private lists and backups.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to your self-hosted Toodle-Do server.";
+				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Create and update linked reminders for tasks you choose.";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TOODLE_BUNDLE_ID)";
+				PRODUCT_MODULE_NAME = ToodleDo;
+				PRODUCT_NAME = "Toodle-Do";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		7B0B5761A2B599F2A3429994 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TOODLE_BUNDLE_ID).uitests";
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = ToodlePhone;
+			};
+			name = Release;
+		};
+		80DE10CFD224119F7CD4C436 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/Phone.entitlements;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Config/Client.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Toodle-Do";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "Unlock your encrypted private lists and backups.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Connect to your self-hosted Toodle-Do server.";
+				INFOPLIST_KEY_NSRemindersFullAccessUsageDescription = "Create and update linked reminders for tasks you choose.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TOODLE_BUNDLE_ID)";
+				PRODUCT_MODULE_NAME = ToodleDo;
+				PRODUCT_NAME = "Toodle-Do";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A10D8B0C3694C06B1B5DF65D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TOODLE_BUNDLE_ID).tests";
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Toodle-Do.app/Contents/MacOS/Toodle-Do";
+			};
+			name = Release;
+		};
+		E707E8FF78E39F0B19A1ABFD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TOODLE_BUNDLE_ID).tests";
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Toodle-Do.app/Contents/MacOS/Toodle-Do";
+			};
+			name = Debug;
+		};
+		EE15849B4323AF4B6B0657B7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = X25R9XDCN3;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TOODLE_BUNDLE_ID = com.burgess.toodledo;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		06C65E041763856A7BE7B157 /* Build configuration list for PBXNativeTarget "ToodleMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				57DF6A6D2EF1ED5BBED623C4 /* Debug */,
+				69262CAB1B412BC13DF890A6 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		33B5309FCFDFD4262BDC5AED /* Build configuration list for PBXProject "ToodleDo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EE15849B4323AF4B6B0657B7 /* Debug */,
+				2C482648CD7B0054B7319F0E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		5B71D0C6093787A32EAE965F /* Build configuration list for PBXNativeTarget "ToodleTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E707E8FF78E39F0B19A1ABFD /* Debug */,
+				A10D8B0C3694C06B1B5DF65D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C4E95440E9498DACC3650CA7 /* Build configuration list for PBXNativeTarget "ToodleWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4F0B370F55957950667FE0D3 /* Debug */,
+				095B2E1F70E560D26CE3A682 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D2A5620FB35CFC71F4416783 /* Build configuration list for PBXNativeTarget "ToodlePhone" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				80DE10CFD224119F7CD4C436 /* Debug */,
+				61CB3AA6AF292444BB0E92CD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		EC46BCDA9255E2BF01E4B6B1 /* Build configuration list for PBXNativeTarget "ToodleUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1FDBDC36FFACDAB4292A969D /* Debug */,
+				7B0B5761A2B599F2A3429994 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		7C3825F5639DF0C33792B9B4 /* XCLocalSwiftPackageReference "../vault" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../vault;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		1DFB48AD5801F398515C33FC /* ToodleVault */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ToodleVault;
+		};
+		24639F9E97FF7BC2FC8D768E /* ToodleVault */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ToodleVault;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 3137ABF748E618B97A82F23D /* Project object */;
+}
