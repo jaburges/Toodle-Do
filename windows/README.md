@@ -4,6 +4,11 @@ Native WPF application on .NET 10, with Windows Fluent controls, Daybreak artwor
 scheduled Windows notifications. WPF lets the XAML and Windows executable be
 cross-compiled from macOS. The UI itself requires Windows; there is no web view.
 
+## Download
+
+Release builds (`Toodle-Do-<version>-Windows-x64.zip` and `-arm64.zip`) are
+self-contained and unsigned; see [Download the apps](../README.md#download-the-apps).
+
 ## Build and run
 
 From `windows/`, with a .NET 10 SDK and access to NuGet for the first restore:
@@ -36,6 +41,10 @@ Keep its path stable for notification activation.
    `http://localhost:8765` without `/v1`, and the server's owner token. HTTP is
    accepted only on loopback; redirects are disabled. Saving connects and sends
    any queued edits. Check the address first: a workspace is bound to one server.
+   If the server is behind Cloudflare Access, also enter the service token's
+   Access Client ID and Client Secret; every request then sends
+   `CF-Access-Client-Id` and `CF-Access-Client-Secret`. Leave both blank
+   otherwise. Clearing the Client ID stops sending them.
 2. Ctrl+N focuses quick entry. Enter a title and press Enter; a blank Add task
    opens the full editor. Capture from a real list targets that list. My Day
    selects today's date; Important stars the task. Planned opens scheduling.
@@ -64,12 +73,13 @@ Keep its path stable for notification activation.
 ## Storage, sync and recovery
 
 - `%LOCALAPPDATA%\Toodle-Do\workspace.dat` stores the cached lists, tasks,
-  definitions, outbox, profile and credentials. Each save uses current-user DPAPI,
+  definitions, outbox, profile and credentials (owner token and optional
+  Cloudflare Access service token). Each save uses current-user DPAPI,
   flushes an encrypted temporary file and replaces the previous file. One
   process holds the workspace lock. The profile photo is re-encoded as PNG.
   Local protection is not end-to-end encryption or protection from other
   programs running as the same Windows user. Windows separately manages notifications.
-- Disconnect removes the stored token but retains local data, reminders and edits.
+- Disconnect removes the stored tokens but retains local data, reminders and edits.
   To rotate the token enter a new one. To change servers, first sync all pending
   edits, turn off reminders, disconnect, close the app and move the entire local
   workspace folder to a safe backup location. Start again with a fresh workspace.

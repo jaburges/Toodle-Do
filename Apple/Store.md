@@ -29,7 +29,11 @@ owner token. Local development also accepts HTTP on `localhost`, `127.0.0.1`
 or `[::1]`. Redirects are refused, including same-origin redirects. The app
 checks owner access with `GET /v1/agents` before assigning any offline work.
 The bearer token goes to device-only Keychain storage under the canonical
-endpoint, never the snapshot, widget or defaults. A signed app with working
+endpoint, never the snapshot, widget or defaults. An optional Cloudflare Access
+service token (Client ID and Client Secret) is stored the same way and sent as
+`CF-Access-Client-Id` and `CF-Access-Client-Secret` on every request; both
+blank sends neither. It can be changed while connected. An Access login
+redirect or HTML 401/403 is reported as a Cloudflare Access rejection. A signed app with working
 Keychain access is required. `connected` indicates configured credentials,
 not network reachability.
 

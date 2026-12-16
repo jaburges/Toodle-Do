@@ -124,6 +124,31 @@ paths, query strings, `Authorization`, `If-Match` and `Idempotency-Key`.
 Use a certificate trusted by the client; do not expose plain HTTP to the LAN
 or internet. Keep `/mcp` private unless separately configured for agent use.
 
+### Behind Cloudflare Access
+
+The iPhone, Mac and Windows apps (26.12.1 or later) can reach a server whose
+`/v1` routes sit behind a Cloudflare Access application:
+
+1. In Zero Trust, create a **service token** and add a **Service Auth** policy
+   allowing it on the Access application that covers `https://todo.example.com/v1`.
+2. In each app, enter the token's **Access Client ID** and **Access Client Secret**
+   next to the server address and owner token (iPhone and Mac: **Profile → Sync
+   server**; Windows: **General settings**). Already connected devices can add
+   it without disconnecting. Leave both fields blank when Access is not used.
+3. Each request then carries `CF-Access-Client-Id` and `CF-Access-Client-Secret`
+   in addition to `Authorization: Bearer <owner token>`; Access strips them
+   before the request reaches Toodle-Do. The secret stays in Keychain or the
+   DPAPI-protected Windows workspace, like the owner token.
+
+Update and configure every client **before** enabling the Access policy on
+`/v1`. Older clients send no Access headers and stop syncing. If the token is
+missing or wrong, Access answers with its login page; the apps report
+"Cloudflare Access rejected the request" instead of following the redirect.
+`/health` and `/icon.png` need no token, so leave them outside the Access
+application if Docker or Unraid health checks use the public hostname. The
+Home Assistant integration does not send Access headers yet: point it at the
+server over loopback or a private network address instead of the Access hostname.
+
 ### Home Assistant integration (Core 2026.12 or later)
 
 1. From a local checkout copy `custom_components/toodle_do` into
