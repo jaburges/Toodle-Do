@@ -5,7 +5,8 @@ or run your own server to sync devices and let AI agents help with your lists.
 Give an agent permission to **suggest** changes and you can review the exact
 edits before anything changes.
 
-[Run with Docker](#self-host-with-docker) · [Run the app](#run-the-app) ·
+[Run with Docker](#self-host-with-docker) · [Download the apps](#download-the-apps) ·
+[Run the app](#run-the-app) ·
 [Connect an agent](#connect-an-agent) · [Home Assistant](#home-assistant) ·
 [Import Microsoft To Do](#import-microsoft-to-do)
 
@@ -54,9 +55,36 @@ Save the owner token from `toodle.env` privately. Reuse that file and the
   [reminders, overdue alerts and daily summaries](backend/README.md#scheduler-and-recurrence)
   to a trusted HTTPS webhook, even when the apps are closed.
 
+## Download the apps
+
+Each [release](https://github.com/jaburges/Toodle-Do/releases) has ready-made
+builds, also listed on the project website's Downloads section. Versions follow
+the calendar: `26.12.1` is the first release of December 2026. The builds are
+not signed by Apple or Microsoft yet, so each system asks once before opening them.
+Check files against the release's `SHA256SUMS.txt`.
+
+- **Mac (macOS 26+):** download `Toodle-Do-<version>-macOS.zip`, unzip it and
+  move **Toodle-Do** to Applications. Open it once; macOS says it can't verify
+  the app, so choose **Done**. Then open **System Settings → Privacy & Security**,
+  choose **Open Anyway** next to the Toodle-Do message and confirm. Mac builds
+  are ad hoc signed, so they keep the owner token and Access secret in the login
+  keychain instead of the data protection keychain.
+- **Windows 10/11:** download `Toodle-Do-<version>-Windows-x64.zip`
+  (`-arm64` for Windows on Arm), right-click it → **Extract All** to a folder you
+  keep, such as `%LOCALAPPDATA%\Programs\Toodle-Do`, and run `ToodleDo.exe`. The
+  .NET runtime is included. If SmartScreen shows "Windows protected your PC",
+  choose **More info → Run anyway**. Keep the folder in place so reminder
+  notifications can reopen the app; replace its contents to update.
+- **iPhone (iOS 26+):** Apple doesn't allow installing a downloaded app directly.
+  `Toodle-Do-<version>-iOS-unsigned.ipa` can be sideloaded with
+  [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io), which
+  sign it with your own Apple Account (free accounts must refresh every 7 days).
+  You can also build it yourself, below. TestFlight builds appear when the
+  maintainer's App Store Connect upload is configured.
+
 ## Run the app
 
-The native apps are distributed as source. There is no hosted
+The native apps are also distributed as source. There is no hosted
 account, web dashboard or multi-user sharing. **No server is required to start.**
 
 - **iPhone and Mac (OS 26+):** clone the whole repository, open
@@ -71,6 +99,10 @@ On Apple devices, choose **Continue offline** or enter your server address
 and owner token at first launch. To connect later, open **Profile → Sync server**.
 On Windows, select **Connect**. The first sync uploads queued ordinary edits;
 check the address before connecting. [Offline changes and conflicts](Apple/Store.md)
+
+If the server sits behind Cloudflare Access, also enter the Access service
+token's **Client ID** and **Client Secret**; leave them blank otherwise.
+[Cloudflare Access setup](docs/hosting.md#behind-cloudflare-access)
 
 ## Connect an agent
 
@@ -125,6 +157,12 @@ It does not encrypt existing tasks or send private lists to sync, widgets,
 Siri or Home Assistant. A [paired Mac agent](vault/README.md) can read a
 separately authorized view. The vault is experimental and has not been
 independently audited. Keep encrypted backups and the recovery code separately.
+
+## Contributing and releases
+
+App versions use `YY.MM.N` calendar numbers kept in [`VERSION`](VERSION).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the versioning scheme, CI and how a
+`v<version>` tag publishes a release.
 
 ## License
 

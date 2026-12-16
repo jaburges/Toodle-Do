@@ -8,6 +8,9 @@ public sealed record Preferences
     public string? Photo { get; init; }
     public string Endpoint { get; init; } = "";
     public string Token { get; init; } = "";
+    // Optional Cloudflare Access service token. Blank when the server is not behind Access.
+    public string AccessClientId { get; init; } = "";
+    public string AccessClientSecret { get; init; } = "";
     public string DefaultList { get; init; } = "personal";
     public bool Notifications { get; init; }
     public bool ShowTitles { get; init; }
@@ -79,7 +82,8 @@ public sealed class Workspace(State initial, Action<State> persist)
     {
         if (settings.Endpoint != Settings.Endpoint && Settings.Endpoint != "")
             throw new InvalidOperationException("A workspace belongs to one server. See the README before changing servers.");
-        if (Syncing && settings.Token != Settings.Token)
+        if (Syncing && (settings.Token != Settings.Token || settings.AccessClientId != Settings.AccessClientId
+            || settings.AccessClientSecret != Settings.AccessClientSecret))
             throw new InvalidOperationException("Wait for sync to finish before changing credentials.");
         Commit(State with { Settings = settings });
     }

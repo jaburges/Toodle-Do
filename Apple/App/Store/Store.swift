@@ -17,6 +17,7 @@ final class Store: ObservableObject {
     var tasks: [Toodle] { state.tasks }
     var fields: [FieldDefinition] { state.fields }
     var connected: Bool { client != nil }
+    var usesAccess: Bool { client?.usesAccess == true }
     var pendingCount: Int { state.pending.count }
     var serverURL: String { state.endpoint ?? "" }
     var conflicts: [SyncConflict] { state.conflict.map { [$0] } ?? [] }
@@ -54,7 +55,8 @@ final class Store: ObservableObject {
         publish(tasks)
         do {
             if state.reconnect, let endpoint = state.endpoint, let token = try credentials.token(for: endpoint) {
-                client = try SyncClient(url: endpoint, token: token, transport: transport)
+                let access = try credentials.access(for: endpoint)
+                client = try SyncClient(url: endpoint, token: token, access: access, transport: transport)
             }
         } catch {
             self.error = error.localizedDescription
@@ -127,12 +129,13 @@ final class Store: ObservableObject {
         }
         do {
             try credentials.setToken(nil, for: endpoint)
+            try credentials.setAccess(nil, for: endpoint)
         } catch {
             self.error = error.localizedDescription
         }
     }
 
-    func connect(url: String, token: String) async {
+    func connect(url: String, token: String, accessID: String = "", accessSecret: String = "") async {
         guard !loadFailed else { error = "Reopen the local store before connecting."; return }
         guard !syncing else { error = "Please wait for sync to finish."; return }
         syncing = true
@@ -140,7 +143,8 @@ final class Store: ObservableObject {
         defer { if session == generation { syncing = false } }
         do {
             let token = token.trimmingCharacters(in: .whitespacesAndNewlines)
-            let candidate = try SyncClient(url: url, token: token, transport: transport)
+            let access = try AccessToken.parse(id: accessID, secret: accessSecret)
+            let candidate = try SyncClient(url: url, token: token, access: access, transport: transport)
             let switching = state.endpoint != nil && serverURL != candidate.endpoint
             let boundError = StoreError("Sync pending changes to \(serverURL) before switching servers.")
             if switching && pendingCount > 0 { throw boundError }
@@ -162,9 +166,13 @@ final class Store: ObservableObject {
             }
             try credentials.setToken(token, for: candidate.endpoint)
             do {
+                try credentials.setAccess(access, for: candidate.endpoint)
                 try commit(next)
             } catch {
-                if switching || state.endpoint == nil { try? credentials.setToken(nil, for: candidate.endpoint) }
+                if switching || state.endpoint == nil {
+                    try? credentials.setToken(nil, for: candidate.endpoint)
+                    try? credentials.setAccess(nil, for: candidate.endpoint)
+                }
                 throw error
             }
             client = candidate
@@ -173,6 +181,23 @@ final class Store: ObservableObject {
         } catch {
             if session == generation { self.error = error.localizedDescription }
         }
+    }
+
+    /// Adds, replaces or (with blank fields) removes the Cloudflare Access service token
+    /// without disconnecting, then syncs to check it.
+    func updateAccess(id: String, secret: String) async {
+        guard let client else { error = "Connect to a sync server first."; return }
+        guard !syncing else { error = "Please wait for sync to finish."; return }
+        do {
+            let access = try AccessToken.parse(id: id, secret: secret)
+            try credentials.setAccess(access, for: client.endpoint)
+            self.client = client.with(access: access)
+            error = nil
+        } catch {
+            self.error = error.localizedDescription
+            return
+        }
+        await sync()
     }
 
     func request(_ method: String, _ path: String, body: Data? = nil) async throws -> Data {

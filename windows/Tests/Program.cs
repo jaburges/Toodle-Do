@@ -131,6 +131,83 @@ using var duringPull = new HttpClient(new Handler(request =>
 await store.Sync(new Api(duringPull, options));
 Check(store.Data.Tasks.Length == 2 && store.State.Pending.Length == 1, "local capture during GET survives snapshot race");
 
+var accessOptions = options with
+{
+    AccessClientId = "0123456789abcdef0123456789abcdef.access", AccessClientSecret = new string('5', 64)
+};
+string? Header(HttpRequestMessage request, string name) =>
+    request.Headers.TryGetValues(name, out var values) ? values.Single() : null;
+var seen = new List<(string Method, string? Bearer, string? Id, string? Secret)>();
+var accessTask = new Todo("access", "home", "Behind Access");
+using var accessClient = new HttpClient(new Handler(request =>
+{
+    seen.Add((request.Method.Method, request.Headers.Authorization?.Parameter,
+        Header(request, "CF-Access-Client-Id"), Header(request, "CF-Access-Client-Secret")));
+    if (request.Method == HttpMethod.Post) return Json(accessTask with { Version = 1 });
+    if (request.Method == HttpMethod.Patch) return Json(accessTask with { Version = 2, Done = true });
+    return request.RequestUri!.AbsolutePath == "/v1/tasks/access" ? Json(accessTask with { Version = 1 })
+        : Lists(request, Snapshot.Initial with { Tasks = [accessTask with { Version = 2, Done = true }] });
+}));
+store = new Workspace(State.Initial with { Settings = accessOptions }, _ => { });
+store.Edit(null, accessTask);
+store.Edit(accessTask, accessTask with { Done = true });
+await store.Sync(new Api(accessClient, store.Settings));
+await new Api(accessClient, store.Settings).Find(new Change("tasks", "access", "PATCH", 1, null, Wire.Id()),
+    CancellationToken.None);
+Check(seen.Select(s => s.Method).Distinct().Order().SequenceEqual(["GET", "PATCH", "POST"]) && seen.All(s =>
+    s.Bearer == options.Token && s.Id == accessOptions.AccessClientId && s.Secret == accessOptions.AccessClientSecret),
+    "Access service-token headers accompany the bearer token on every request");
+seen.Clear();
+store = new Workspace(State.Initial, _ => { });
+await store.Sync(new Api(accessClient, options));
+Check(seen.Count == 3 && seen.All(s => s.Bearer == options.Token && s.Id == null && s.Secret == null),
+    "blank Access settings send no Access headers");
+Check(Wire.Access(" id.access ", " secret ") == ("id.access", "secret") && Wire.Access("", " ") == ("", "")
+    && Rejects(() => Wire.Access("id.access", "")) && Rejects(() => Wire.Access("", "secret"))
+    && Rejects(() => Wire.Access("id access", "secret")), "Access token requires both halves without spaces");
+
+static HttpResponseMessage Page(HttpStatusCode code, string body, string type = "text/html", params (string, string)[] headers)
+{
+    var response = new HttpResponseMessage(code) { Content = new StringContent(body, System.Text.Encoding.UTF8, type) };
+    foreach (var (name, value) in headers) response.Headers.TryAddWithoutValidation(name, value);
+    return response;
+}
+async Task<Exception?> Attempt(Func<HttpResponseMessage> respond, Preferences settings)
+{
+    using var http = new HttpClient(new Handler(_ => respond()));
+    try { await new Workspace(State.Initial with { Settings = settings }, _ => { }).Sync(new Api(http, settings)); return null; }
+    catch (Exception e) { return e; }
+}
+Func<HttpResponseMessage>[] blocks =
+[
+    () => new HttpResponseMessage(HttpStatusCode.Found)
+        { Headers = { Location = new Uri("https://team.cloudflareaccess.com/cdn-cgi/access/login/todo.example.com") } },
+    () => Page(HttpStatusCode.Forbidden, "Forbidden", headers: ("CF-Ray", "8f00000000000000-SEA")),
+    () => Page(HttpStatusCode.Unauthorized, "", headers: ("Server", "cloudflare")),
+    () => Page(HttpStatusCode.OK, "<a href=\"https://team.cloudflareaccess.com/cdn-cgi/access/login\">Sign in</a>"),
+    () => Page(HttpStatusCode.Forbidden, "<title>Sign in · Cloudflare Access</title>"),
+];
+foreach (var settings in new[] { options, accessOptions })
+    foreach (var block in blocks)
+    {
+        var error = await Attempt(block, settings);
+        Check(error is AccessRejected rejected && rejected.Configured == (settings.AccessClientId != "")
+            && error.Message.StartsWith("Cloudflare Access rejected the request") && error.Message.Contains("settings"),
+            "Cloudflare Access block explains the service token instead of a JSON error");
+    }
+Func<HttpResponseMessage>[] ordinary =
+[
+    () => Page(HttpStatusCode.Forbidden, "{\"detail\":\"agent tokens cannot use owner routes\"}", "application/json",
+        ("CF-Ray", "8f00000000000000-SEA")),
+    () => Page(HttpStatusCode.Unauthorized, "{\"detail\":\"invalid token\"}", "application/json"),
+    () => new HttpResponseMessage(HttpStatusCode.Found) { Headers = { Location = new Uri("https://other.example.test/") } },
+];
+foreach (var response in ordinary)
+{
+    var error = await Attempt(response, accessOptions);
+    Check(error is HttpRequestException and not AccessRejected, "server errors and other redirects are not mistaken for Access");
+}
+
 if (args is ["--loopback", var port])
 {
     var test = new Preferences

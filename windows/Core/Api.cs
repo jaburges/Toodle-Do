@@ -12,6 +12,13 @@ public sealed class Rejected(int status, string detail) : Exception(detail)
     public int Status { get; } = status;
 }
 
+public sealed class AccessRejected(bool configured) : HttpRequestException(
+    "Cloudflare Access rejected the request. Check the Access service token in General settings." +
+    (configured ? "" : " This server requires an Access Client ID and Client Secret."))
+{
+    public bool Configured { get; } = configured;
+}
+
 public sealed class Api(HttpClient client, Preferences settings)
 {
     private readonly Uri root = new(Wire.Endpoint(settings.Endpoint), "v1/");
@@ -21,6 +28,11 @@ public sealed class Api(HttpClient client, Preferences settings)
     {
         using var request = new HttpRequestMessage(new HttpMethod(method), new Uri(root, path));
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.Token);
+        if (settings.AccessClientId.Length > 0)
+        {
+            request.Headers.TryAddWithoutValidation("CF-Access-Client-Id", settings.AccessClientId);
+            request.Headers.TryAddWithoutValidation("CF-Access-Client-Secret", settings.AccessClientSecret);
+        }
         if (change != null)
         {
             request.Headers.Add("Idempotency-Key", change.Key);
@@ -29,6 +41,11 @@ public sealed class Api(HttpClient client, Preferences settings)
             if (change.Body != null) request.Content = JsonContent.Create(change.Body, options: Wire.Json);
         }
         var response = await client.SendAsync(request, cancellation);
+        if (await AccessBlocked(response, cancellation))
+        {
+            response.Dispose();
+            throw new AccessRejected(settings.AccessClientId.Length > 0);
+        }
         if (response.IsSuccessStatusCode || method == "GET" && response.StatusCode == HttpStatusCode.NotFound)
             return response;
 
@@ -48,8 +65,34 @@ public sealed class Api(HttpClient client, Preferences settings)
             }
             throw new HttpRequestException(code is 401 or 403
                 ? "Check the owner token and permissions in General settings."
+                : code is >= 300 and < 400 ? "Redirect refused. Enter the final server URL."
                 : $"Server returned HTTP {code}.");
         }
+    }
+
+    // Toodle-Do always answers in JSON. Cloudflare Access answers a missing or wrong
+    // service token with a redirect to its login page or an HTML 401/403.
+    public static async Task<bool> AccessBlocked(HttpResponseMessage response, CancellationToken cancellation = default)
+    {
+        if (response.Headers.Location is { } location)
+        {
+            var origin = response.RequestMessage?.RequestUri;
+            var target = location.IsAbsoluteUri ? location : origin == null ? null : new Uri(origin, location);
+            var host = target?.Host.ToLowerInvariant() ?? "";
+            if (host == "cloudflareaccess.com" || host.EndsWith(".cloudflareaccess.com", StringComparison.Ordinal))
+                return true;
+        }
+        var type = response.Content.Headers.ContentType?.MediaType ?? "";
+        if (type.Contains("json", StringComparison.OrdinalIgnoreCase)) return false;
+        var code = (int)response.StatusCode;
+        var forbidden = code is 401 or 403;
+        if (!forbidden && !type.Contains("html", StringComparison.OrdinalIgnoreCase)) return false;
+        var text = (await response.Content.ReadAsStringAsync(cancellation)).ToLowerInvariant();
+        if (text.Contains("cloudflareaccess.com", StringComparison.Ordinal)) return true;
+        var cloudflare = response.Headers.Contains("CF-Ray")
+            || response.Headers.Server.Any(s => s.Product?.Name.Contains("cloudflare", StringComparison.OrdinalIgnoreCase) == true)
+            || text.Contains("cloudflare", StringComparison.Ordinal);
+        return forbidden && cloudflare;
     }
 
     private static async Task<Entity> ReadOne(HttpResponseMessage response, Change change, CancellationToken cancellation)

@@ -1,0 +1,11 @@
+<Project>
+  <!-- The client release version lives in the repository's VERSION file (YY.MM.N). -->
+  <PropertyGroup>
+    <ToodleVersion>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../VERSION').Trim())</ToodleVersion>
+    <Version>$(ToodleVersion)</Version>
+    <AssemblyVersion>$(ToodleVersion).0</AssemblyVersion>
+    <FileVersion>$(ToodleVersion).0</FileVersion>
+    <InformationalVersion>$(ToodleVersion)</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+</Project>
