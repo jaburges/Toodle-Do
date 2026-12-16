@@ -79,8 +79,8 @@ Check files against the release's `SHA256SUMS.txt`.
   `Toodle-Do-<version>-iOS-unsigned.ipa` can be sideloaded with
   [AltStore](https://altstore.io) or [Sideloadly](https://sideloadly.io), which
   sign it with your own Apple Account (free accounts must refresh every 7 days).
-  You can also build it yourself, below. TestFlight builds appear when the
-  maintainer's App Store Connect upload is configured.
+  You can also build it yourself, below. Tagged releases are also uploaded to
+  TestFlight for iPhone and Mac once the maintainer's App Store Connect setup is done.
 
 ## Run the app
 

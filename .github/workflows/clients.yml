@@ -193,37 +193,82 @@ jobs:
           if-no-files-found: error
 
   testflight:
-    name: TestFlight upload (when configured)
-    needs: [version, ios]
-    if: github.ref_type == 'tag' && github.repository == 'jaburges/Toodle-Do'
+    # Every run archives for the App Store as a check. Only a v* tag in this
+    # repository with all three App Store Connect secrets signs and uploads.
+    name: TestFlight ${{ matrix.platform }}
+    needs: version
     runs-on: xcode-27
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: iOS
+            scheme: Toodle-Do iOS
+          - platform: macOS
+            scheme: Toodle-Do macOS
     env:
       VERSION: ${{ needs.version.outputs.version }}
+      PLATFORM: ${{ matrix.platform }}
+      SCHEME: ${{ matrix.scheme }}
+      UPLOAD: ${{ github.ref_type == 'tag' && github.repository == 'jaburges/Toodle-Do' }}
       ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
       ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
     steps:
-      - name: Skip without App Store Connect secrets
-        if: env.ASC_KEY_ID == '' || env.ASC_ISSUER_ID == '' || env.ASC_PRIVATE_KEY == ''
-        run: echo "::notice::TestFlight skipped. Add the APP_STORE_CONNECT_* secrets to upload iOS builds."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: env.ASC_KEY_ID != '' && env.ASC_ISSUER_ID != '' && env.ASC_PRIVATE_KEY != ''
         with:
           persist-credentials: false
-      - name: Archive, sign with the team and upload to TestFlight
-        if: env.ASC_KEY_ID != '' && env.ASC_ISSUER_ID != '' && env.ASC_PRIVATE_KEY != ''
+      - name: Choose upload or check-only
         run: |
+          if [[ "$UPLOAD" == true && ( -z "$ASC_KEY_ID" || -z "$ASC_ISSUER_ID" || -z "$ASC_PRIVATE_KEY" ) ]]; then
+            echo "::notice::TestFlight $PLATFORM upload skipped. Add the APP_STORE_CONNECT_* secrets to upload."
+            UPLOAD=false
+          fi
+          echo "UPLOAD=$UPLOAD" >> "$GITHUB_ENV"
+          echo "ARCHIVE=$RUNNER_TEMP/ToodleDo.xcarchive" >> "$GITHUB_ENV"
+          echo "BUILD=$(python3 scripts/version.py build "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT")" >> "$GITHUB_ENV"
+          echo "TEAM=$(sed -n 's/^ *DEVELOPMENT_TEAM: *//p' Apple/project.yml)" >> "$GITHUB_ENV"
           sudo xcode-select -s "$XCODE"
-          key="$RUNNER_TEMP/AuthKey.p8"
-          (umask 077; printf '%s\n' "$ASC_PRIVATE_KEY" > "$key")
-          team=$(sed -n 's/^ *DEVELOPMENT_TEAM: *//p' Apple/project.yml)
-          auth=(-allowProvisioningUpdates -authenticationKeyPath "$key"
-                -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
-          xcodebuild archive -project Apple/ToodleDo.xcodeproj -scheme 'Toodle-Do iOS' \
-            -configuration Release -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/ToodleDo.xcarchive" DEVELOPMENT_TEAM="$team" \
-            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$VERSION" "${auth[@]}" -quiet
+      - name: Write the App Store Connect API key
+        if: env.UPLOAD == 'true'
+        run: (umask 077; printf '%s\n' "$ASC_PRIVATE_KEY" > "$RUNNER_TEMP/AuthKey.p8")
+      - name: Archive
+        run: |
+          versions=(MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$BUILD")
+          if [[ "$PLATFORM" == macOS ]]; then
+            # Seal the sandbox entitlements with an ad hoc signature. Export re-signs
+            # with the team's distribution certificate without registering the runner as a device.
+            signing=(CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO)
+          elif [[ "$UPLOAD" == true ]]; then
+            signing=(DEVELOPMENT_TEAM="$TEAM" -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8"
+                     -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          else
+            signing=(CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM=)
+          fi
+          xcodebuild archive -project Apple/ToodleDo.xcodeproj -scheme "$SCHEME" -configuration Release \
+            -destination "generic/platform=$PLATFORM" -archivePath "$ARCHIVE" "${versions[@]}" "${signing[@]}" -quiet
+      - name: Check the archive
+        run: |
+          app=$(find "$ARCHIVE/Products/Applications" -maxdepth 1 -name '*.app' | head -1)
+          info="$app/Info.plist"
+          [[ "$PLATFORM" == macOS ]] && info="$app/Contents/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$info")" = com.burgess.toodledo
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$info")" = "$VERSION"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$info")" = "$BUILD"
+          if [[ "$PLATFORM" == macOS ]]; then
+            /usr/libexec/PlistBuddy -c 'Print LSApplicationCategoryType' "$info"
+            codesign --display --entitlements - --xml "$app" > "$RUNNER_TEMP/entitlements.plist"
+            plutil -p "$RUNNER_TEMP/entitlements.plist"
+            test "$(/usr/libexec/PlistBuddy -c 'Print com.apple.security.app-sandbox' "$RUNNER_TEMP/entitlements.plist")" = true
+            if grep -q get-task-allow "$RUNNER_TEMP/entitlements.plist"; then exit 1; fi
+          fi
+          echo "Archived Toodle-Do $PLATFORM $VERSION ($BUILD); upload: $UPLOAD" >> "$GITHUB_STEP_SUMMARY"
+      - name: Sign with the team and upload to App Store Connect
+        if: env.UPLOAD == 'true'
+        run: |
+          # destination=upload signs (an .ipa for iOS, an installer-signed .pkg for macOS)
+          # with cloud-managed distribution certificates and uploads it for TestFlight.
           cat > "$RUNNER_TEMP/export.plist" <<PLIST
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -231,13 +276,14 @@ jobs:
             <key>method</key><string>app-store-connect</string>
             <key>destination</key><string>upload</string>
             <key>signingStyle</key><string>automatic</string>
-            <key>teamID</key><string>$team</string>
+            <key>teamID</key><string>$TEAM</string>
             <key>manageAppVersionAndBuildNumber</key><false/>
           </dict></plist>
           PLIST
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/ToodleDo.xcarchive" \
-            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" "${auth[@]}"
-          echo "Uploaded Toodle-Do $VERSION to App Store Connect for TestFlight." >> "$GITHUB_STEP_SUMMARY"
+          xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          echo "Uploaded Toodle-Do $PLATFORM $VERSION ($BUILD) to App Store Connect for TestFlight." >> "$GITHUB_STEP_SUMMARY"
       - name: Remove the API key
         if: always()
         run: rm -f "$RUNNER_TEMP/AuthKey.p8"
@@ -245,7 +291,7 @@ jobs:
   release:
     name: Publish GitHub Release
     needs: [version, macos, ios, windows]
-    if: github.ref_type == 'tag' && github.repository == 'jaburges/Toodle-Do'
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'jaburges/Toodle-Do'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

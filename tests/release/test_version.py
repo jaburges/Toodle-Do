@@ -63,3 +63,16 @@ def test_set_updates_every_copy(tmp_path):
     assert version.read(tmp_path) == "27.1.1"
     assert version.problems(tmp_path) == []
     assert '<assemblyIdentity version="27.1.1.0"' in (tmp_path / "windows/ToodleDo/app.manifest").read_text()
+
+
+def test_build_number_increases_with_runs_and_attempts():
+    builds = [version.build_number("41", "1"), version.build_number("41", "2"), version.build_number("42", "1")]
+    keys = [tuple(int(part) for part in build.split(".")) for build in builds]
+    assert builds[0] == "41.1"
+    assert keys == sorted(keys) and len(set(keys)) == 3
+
+
+@pytest.mark.parametrize(("run", "attempt"), [("0", "1"), ("12", "0"), ("1.2", "1"), ("", "1"), ("-3", "1")])
+def test_build_number_rejects_invalid_runs(run, attempt):
+    with pytest.raises(ValueError):
+        version.build_number(run, attempt)

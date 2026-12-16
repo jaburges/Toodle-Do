@@ -9,6 +9,8 @@ releases in that month (26.12.1, 26.12.2, then 27.1.1). Tags are `v` + version.
   python3 scripts/version.py next [DATE]  print the next version (DATE: YYYY-MM-DD)
   python3 scripts/version.py set VERSION  write VERSION and every copy
   python3 scripts/version.py windows      print the 4-part Windows/MSIX version
+  python3 scripts/version.py build RUN ATTEMPT
+                                          print the App Store build number (CFBundleVersion)
 """
 
 import datetime
@@ -42,6 +44,15 @@ def windows(version: str) -> str:
     """MSIX and assembly versions need four parts."""
     parse(version)
     return version + ".0"
+
+
+def build_number(run: str, attempt: str = "1") -> str:
+    """App Store Connect needs a higher CFBundleVersion for every upload of the app,
+    across versions on macOS. GitHub's run number only grows within a workflow, and
+    the attempt grows when that run is re-run."""
+    if not all(re.fullmatch(r"[1-9][0-9]{0,8}", value) for value in (run, attempt)):
+        raise ValueError(f"run {run!r} and attempt {attempt!r} must be positive integers")
+    return f"{run}.{attempt}"
 
 
 def expected(path: Path, version: str) -> str:
@@ -107,6 +118,8 @@ def main(args: list[str]) -> int:
             print(version)
         case ["windows"]:
             print(windows(read()))
+        case ["build", run, attempt]:
+            print(build_number(run, attempt))
         case _:
             print(__doc__, file=sys.stderr)
             return 2
