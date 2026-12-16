@@ -47,21 +47,23 @@ check the address before connecting. [Offline changes and conflicts](Apple/Store
 
 ## Self-host with Docker
 
-The following builds from source with Docker Compose. No GitHub package access
-is required. Run from a **fresh checkout** in a POSIX shell:
+Run the prebuilt image on Linux AMD64 or ARM64. For a new installation,
+use a private directory on the Docker host and a POSIX shell with OpenSSL:
 
 ```sh
-git clone https://github.com/jaburges/Toodle-Do.git
-cd Toodle-Do
-(umask 077; set -C; printf 'TOODLE_TOKEN=%s\nTOODLE_TZ=UTC\n' "$(openssl rand -hex 32)" > .env)
-docker compose up -d --build --wait
-curl -fsS http://127.0.0.1:8765/health
+docker pull ghcr.io/jaburges/toodle-do:latest &&
+(umask 077; set -C; printf 'TOODLE_TOKEN=%s\nTOODLE_TZ=UTC\n' "$(openssl rand -hex 32)" > toodle.env) &&
+docker run -d --name toodle-do --restart unless-stopped \
+  --env-file toodle.env -v toodle-data:/data \
+  -p 127.0.0.1:8765:8765 --cap-drop ALL --security-opt no-new-privileges \
+  ghcr.io/jaburges/toodle-do:latest
 ```
 
-Expect `{"status":"ok"}`. Save the generated `TOODLE_TOKEN` from `.env` in a
-password manager. Keep it private and reuse it on restarts. Set `TOODLE_TZ`
-to your IANA time zone and rerun Compose to apply changes. The SQLite database
-lives in a named volume; **`docker compose down -v` deletes it**.
+After startup, check `curl -fsS http://127.0.0.1:8765/health` for `{"status":"ok"}`.
+Save `TOODLE_TOKEN` from `toodle.env` in a password manager. Keep this file
+private and reuse it and the same volume on updates. Never commit it.
+See [Docker updates, Compose and the source fallback](docs/hosting.md)
+if you already use Compose or GHCR denies access.
 
 The server listens on the Docker host's loopback interface. For an iPhone or
 another computer, use a [trusted HTTPS reverse proxy](docs/hosting.md#connecting-clients)
@@ -69,8 +71,7 @@ and enter a base URL such as `https://tasks.example.org` without `/v1` or `/mcp`
 `localhost` on a phone means the phone, not your server.
 
 **Unraid:** the [Docker Manager template](unraid/README.md) tracks
-`ghcr.io/jaburges/toodle-do:latest`. That prebuilt image is private. Without
-package access, build locally using the [hosting guide](docs/hosting.md).
+`ghcr.io/jaburges/toodle-do:latest`. Use **Docker → Check for Updates → Update**.
 Back up the entire data directory before upgrading.
 
 ## Connect an agent
@@ -102,7 +103,7 @@ in a custom field. The reference itself does not sync the third-party service.
   Use a dedicated agent token. Selected lists become `todo` entities for
   dashboards, automations and Assist. List selection is not an access boundary.
 - **Want Home Assistant OS to host the server?** Follow the
-  [local app build instructions](docs/hosting.md#home-assistant-os-app), then
+  [add-on installation instructions](docs/hosting.md#home-assistant-os-app), then
   install the integration. Use only one backend per workspace.
 
 ## Import Microsoft To Do

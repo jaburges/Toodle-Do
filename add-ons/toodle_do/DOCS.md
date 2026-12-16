@@ -17,5 +17,5 @@ The service uses the Supervisor time zone. SQLite lives in
 it during backup. Other devices need a trusted HTTPS reverse proxy with
 access to host loopback. No ingress or web interface is included.
 
-Until the backend image is published, use the source staging instructions in
-[Hosting](https://github.com/jaburges/Toodle-Do/blob/main/docs/hosting.md).
+The app uses `ghcr.io/jaburges/toodle-do:latest` as its base. If the registry is
+unavailable, see [local installation](https://github.com/jaburges/Toodle-Do/blob/main/docs/hosting.md#home-assistant-os-app).

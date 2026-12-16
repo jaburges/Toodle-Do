@@ -45,13 +45,14 @@ def test_local_app_build_context(tmp_path):
 
 def test_local_and_registry_templates():
     service = yaml.safe_load((ROOT / "compose.yaml").read_text())["services"]["toodle-do"]
-    assert service["build"]["context"] == "./backend"
+    assert "build" not in service
     assert service["ports"][0].startswith("127.0.0.1:")
     assert service["volumes"] == ["toodle-data:/data"]
     assert "${TOODLE_TOKEN:?" in service["environment"]["TOODLE_TOKEN"]
     template = ET.parse(ROOT / "unraid/toodle-do.xml")
     image = template.findtext("Repository")
     assert image == "ghcr.io/jaburges/toodle-do:latest"
+    assert service["image"] == "${TOODLE_IMAGE:-" + image + "}"
     assert image in (APP / "Dockerfile").read_text()
     assert "127.0.0.1:8765:8765" in template.findtext("ExtraParams")
     assert template.findtext("Icon") == "http://127.0.0.1:8765/icon.png"

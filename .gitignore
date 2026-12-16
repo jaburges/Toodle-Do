@@ -1,4 +1,5 @@
 .DS_Store
+toodle.env
 .env
 .env.*
 !.env.example
@@ -22,3 +23,6 @@ __pycache__/
 .ruff_cache/
 .venv/
 Apple/App/Store/tmp*/
+.azure/
+site/dist/
+site/node_modules/

@@ -1,4 +1,4 @@
-name: Publish private Toodle-Do backend
+name: Publish Toodle-Do backend
 
 on:
   push:
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   publish:
-    # The source is public. Only upstream main can publish the private package.
+    # Only upstream main may publish releases.
     if: github.repository == 'jaburges/Toodle-Do' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
@@ -30,17 +30,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Check package visibility before publishing
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          # New GHCR packages default to private. Never push into an existing public package.
-          if metadata=$(gh api "$PACKAGE"); then
-            jq -e '.visibility == "private"' <<< "$metadata"
-          else
-            jq -e '.status == "404"' <<< "$metadata"
-          fi
 
       - name: Test backend and template
         run: |
@@ -71,11 +60,8 @@ jobs:
           digest=$(jq -er '."containerimage.digest"' "$RUNNER_TEMP/image.json")
           echo "CANDIDATE=$IMAGE@$digest" >> "$GITHUB_ENV"
 
-      - name: Verify privacy and smoke-test both published architectures
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Smoke-test both published architectures
         run: |
-          gh api "$PACKAGE" | jq -e '.visibility == "private"'
           docker buildx imagetools inspect "$CANDIDATE" --raw > "$RUNNER_TEMP/index.json"
           for arch in amd64 arm64; do
             digest=$(jq -er --arg arch "$arch" '.manifests[] | select(.platform.os == "linux" and .platform.architecture == $arch) | .digest' "$RUNNER_TEMP/index.json")
@@ -99,9 +85,32 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Rerunning an old workflow must not roll back the current release.
-          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          # Ignore unrelated pushes during an image build, but never promote
+          # stale backend, template or release workflow content.
+          head=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$head" != "$GITHUB_SHA" ]]; then
+            git fetch --no-tags --depth=1 origin "$head"
+            git diff --exit-code --quiet "$GITHUB_SHA" "$head" -- backend unraid .github/workflows/backend-image.yml
+          fi
           docker buildx imagetools create --tag "$IMAGE:latest" "$CANDIDATE"
           docker buildx imagetools inspect "$IMAGE:latest"
           test "$(docker buildx imagetools inspect "$IMAGE:latest" --format '{{.Manifest.Digest}}')" = "${CANDIDATE#*@}"
-          echo "Private multi-platform image: \`$CANDIDATE\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "Verified \`$IMAGE:latest\` → \`$CANDIDATE\` (linux/amd64 and linux/arm64)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Verify public pulls of latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          visibility=$(gh api "$PACKAGE" --jq .visibility)
+          if [[ "$visibility" != public ]]; then
+            echo "::warning::Package visibility is $visibility. An owner must select Public in GitHub Package settings before anonymous pulls work."
+            echo "Anonymous verification pending: package is $visibility." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          guest=$(mktemp -d)
+          for arch in amd64 arm64; do
+            docker --config "$guest" pull --platform "linux/$arch" "$IMAGE:latest"
+            docker --config "$guest" image inspect "$IMAGE:latest" |
+              jq -e --arg expected "$CANDIDATE" '.[0].RepoDigests | index($expected) != null'
+          done
+          echo "Anonymous pulls verified for both platforms." >> "$GITHUB_STEP_SUMMARY"

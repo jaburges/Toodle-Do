@@ -1,8 +1,6 @@
 services:
   toodle-do:
-    image: ${TOODLE_IMAGE:-toodle-do:local}
-    build:
-      context: ./backend
+    image: ${TOODLE_IMAGE:-ghcr.io/jaburges/toodle-do:latest}
     restart: unless-stopped
     environment:
       TOODLE_TOKEN: ${TOODLE_TOKEN:?Set a private owner token of at least 32 characters}

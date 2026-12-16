@@ -1,5 +1,5 @@
 #!/bin/bash
-# Run once on the Unraid host from the extracted private template kit.
+# Run once on the Unraid host from the extracted template kit or repository.
 set -euo pipefail
 cd -- "$(dirname -- "$0")"
 [[ -f /etc/unraid-version && $EUID == 0 ]] || {

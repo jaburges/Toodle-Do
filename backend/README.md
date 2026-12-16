@@ -29,14 +29,15 @@ Use IANA timezone names, not a numeric offset.
 Use the same exported `TOODLE_TOKEN`. Do not pass the host's `TOODLE_DB` into Docker.
 
 ```sh
-docker build -t toodle-backend:local-test .
+docker pull ghcr.io/jaburges/toodle-do:latest
 docker run --name toodle-do -d --restart unless-stopped \
   -p 127.0.0.1:8765:8765 --cap-drop ALL --security-opt no-new-privileges \
   -v toodle-data:/data -e TOODLE_TOKEN -e TOODLE_TZ \
-  toodle-backend:local-test
+  ghcr.io/jaburges/toodle-do:latest
 curl --fail http://127.0.0.1:8765/health
 ```
 
+For [Compose or a local build](../docs/hosting.md), use the hosting guide.
 The image runs as `toodle` (UID/GID 10001), listens on port 8765 and stores `/data/toodle.db`
 and SQLite sidecars on the mounted volume. For bind mounts, prepare a directory owned by 10001:10001,
 mode `0700`. Health is a public database-read check, not an assurance that a webhook succeeded.

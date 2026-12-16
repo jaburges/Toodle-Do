@@ -10,7 +10,7 @@
   <ReadMe>https://github.com/jaburges/Toodle-Do/blob/main/docs/hosting.md#unraid</ReadMe>
   <Icon>http://127.0.0.1:8765/icon.png</Icon>
   <Overview>Self-hosted task sync, reminders and AI agent proposals for Toodle-Do. Connect the iPhone, Mac, Windows or Home Assistant client to the API, or give agents scoped access at /mcp. Data stays in local SQLite storage. API only; no browser dashboard.</Overview>
-  <Requires>Private GHCR image: sign in to ghcr.io on the Unraid host before adding or updating. Prepare appdata for UID:GID 10001:10001. Port 8765 is host-only; use a trusted HTTPS proxy for other devices.</Requires>
+  <Requires>Prepare appdata for UID:GID 10001:10001. Port 8765 is host-only; use a trusted HTTPS proxy for other devices. Keep the :latest tag for Docker Manager updates.</Requires>
   <Category>Productivity:</Category>
   <ExtraParams>--publish=127.0.0.1:8765:8765/tcp --cap-drop=ALL --security-opt=no-new-privileges:true</ExtraParams>
   <Config Name="Database directory" Target="/data" Default="/mnt/user/appdata/toodle-do" Mode="rw" Description="Persistent local storage writable by the container user." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/toodle-do</Config>
