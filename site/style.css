@@ -635,9 +635,9 @@ h3 {
   background: var(--teal);
 }
 .assets small {
+  color: #d7ece6;
   font-weight: 500;
   font-size: 0.78rem;
-  opacity: 0.8;
   overflow-wrap: anywhere;
 }
 .releases-empty {
