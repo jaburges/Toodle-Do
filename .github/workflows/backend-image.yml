@@ -104,7 +104,15 @@ jobs:
         run: |
           guest=$(mktemp -d)
           docker --config "$guest" manifest inspect "$IMAGE:latest" > "$RUNNER_TEMP/latest.json"
-          diff <(jq -S '.manifests' "$RUNNER_TEMP/index.json") <(jq -S '.manifests' "$RUNNER_TEMP/latest.json")
+          # Docker's manifest command omits Buildx's attestation annotations.
+          # Compare the runnable platform digests, not the tool-specific JSON.
+          jq -es '
+            def images: [.manifests[] | select(.platform.os == "linux") |
+              {arch: .platform.architecture, digest}] | sort_by(.arch);
+            (.[0] | images) as $expected |
+            ($expected | map(.arch)) == ["amd64", "arm64"] and
+            (.[1] | images) == $expected
+          ' "$RUNNER_TEMP/index.json" "$RUNNER_TEMP/latest.json"
           for arch in amd64 arm64; do
             docker --config "$guest" pull --platform "linux/$arch" "$IMAGE:latest"
           done

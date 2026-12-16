@@ -5,11 +5,38 @@ or run your own server to sync devices and let AI agents help with your lists.
 Give an agent permission to **suggest** changes and you can review the exact
 edits before anything changes.
 
-[Run the app](#run-the-app) · [Self-host](#self-host-with-docker) ·
+[Run with Docker](#self-host-with-docker) · [Run the app](#run-the-app) ·
 [Connect an agent](#connect-an-agent) · [Home Assistant](#home-assistant) ·
 [Import Microsoft To Do](#import-microsoft-to-do)
 
 ![iPhone showing Today, agent proposals, a packing checklist and starred tasks at night, using sample data](docs/daybreak.png)
+
+## Self-host with Docker
+
+Pull the public server image for Linux AMD64 or ARM64. No GitHub login or build required.
+
+```sh
+docker pull ghcr.io/jaburges/toodle-do:latest
+```
+
+**First install:** in a private folder on the Docker host, run this once
+using a POSIX shell with OpenSSL:
+
+```sh
+(umask 077; set -C; printf 'TOODLE_TOKEN=%s\n' "$(openssl rand -hex 32)" > toodle.env) &&
+docker run -d --name toodle-do --restart unless-stopped \
+  --env-file toodle.env -v toodle-data:/data \
+  -p 127.0.0.1:8765:8765 --cap-drop ALL --security-opt no-new-privileges \
+  ghcr.io/jaburges/toodle-do:latest
+```
+
+Check [server health](http://127.0.0.1:8765/health) on the host for `{"status":"ok"}`.
+Save the owner token from `toodle.env` privately. Reuse that file and the
+`toodle-data` volume on updates. For another device, [set up HTTPS](docs/hosting.md#connecting-clients).
+
+[Docker updates](https://github.com/jaburges/Toodle-Do/wiki/Server-care#update) ·
+[Docker Compose](docs/hosting.md#docker-compose) · [Unraid](unraid/README.md) ·
+[Home Assistant](#home-assistant) · [Hostinger VPS](https://github.com/jaburges/Toodle-Do/wiki/Docker-and-Hostinger)
 
 ## What you can do
 
@@ -29,7 +56,7 @@ edits before anything changes.
 
 ## Run the app
 
-This is a single-owner project distributed as source. There is no hosted
+The native apps are distributed as source. There is no hosted
 account, web dashboard or multi-user sharing. **No server is required to start.**
 
 - **iPhone and Mac (OS 26+):** clone the whole repository, open
@@ -44,35 +71,6 @@ On Apple devices, choose **Continue offline** or enter your server address
 and owner token at first launch. To connect later, open **Profile → Sync server**.
 On Windows, select **Connect**. The first sync uploads queued ordinary edits;
 check the address before connecting. [Offline changes and conflicts](Apple/Store.md)
-
-## Self-host with Docker
-
-Run the prebuilt image on Linux AMD64 or ARM64. For a new installation,
-use a private directory on the Docker host and a POSIX shell with OpenSSL:
-
-```sh
-docker pull ghcr.io/jaburges/toodle-do:latest &&
-(umask 077; set -C; printf 'TOODLE_TOKEN=%s\nTOODLE_TZ=UTC\n' "$(openssl rand -hex 32)" > toodle.env) &&
-docker run -d --name toodle-do --restart unless-stopped \
-  --env-file toodle.env -v toodle-data:/data \
-  -p 127.0.0.1:8765:8765 --cap-drop ALL --security-opt no-new-privileges \
-  ghcr.io/jaburges/toodle-do:latest
-```
-
-After startup, check `curl -fsS http://127.0.0.1:8765/health` for `{"status":"ok"}`.
-Save `TOODLE_TOKEN` from `toodle.env` in a password manager. Keep this file
-private and reuse it and the same volume on updates. Never commit it.
-See [Docker updates, Compose and the source fallback](docs/hosting.md)
-if you already use Compose or GHCR denies access.
-
-The server listens on the Docker host's loopback interface. For an iPhone or
-another computer, use a [trusted HTTPS reverse proxy](docs/hosting.md#connecting-clients)
-and enter a base URL such as `https://tasks.example.org` without `/v1` or `/mcp`.
-`localhost` on a phone means the phone, not your server.
-
-**Unraid:** the [Docker Manager template](unraid/README.md) tracks
-`ghcr.io/jaburges/toodle-do:latest`. Use **Docker → Check for Updates → Update**.
-Back up the entire data directory before upgrading.
 
 ## Connect an agent
 
