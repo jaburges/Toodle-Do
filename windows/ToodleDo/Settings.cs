@@ -1,4 +1,5 @@
 using System.IO;
+using System.Reflection;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -105,6 +106,8 @@ public partial class MainWindow
             workspace.Configure(current with { Token = "", AccessClientId = "", AccessClientSecret = "" });
             form.DialogResult = true;
         });
+        var version = typeof(MainWindow).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        form.Note($"Toodle-Do {version}");
         if (form.Run(() =>
         {
             var value = token.Password.Trim();

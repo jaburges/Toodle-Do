@@ -183,6 +183,9 @@ struct AccountSheet: View {
             Text("Swipe the landscape to change lists. Swiping a task only affects that task.")
         }
         #endif
+        Section {
+            LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "")
+        }
     }
 
     private var swipeOptions: some View {
