@@ -231,9 +231,11 @@ struct ServerSettings: View {
     @EnvironmentObject private var store: Store
     @State private var url = ""
     @State private var token = ""
+    @State private var accessID = ""
+    @State private var accessSecret = ""
     @State private var confirmConnect = false
     @FocusState private var focused: Field?
-    private enum Field { case address, token }
+    private enum Field { case address, token, accessID, accessSecret }
 
     private var ready: Bool {
         !store.syncing && !url.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -257,6 +259,13 @@ struct ServerSettings: View {
                             .textFieldStyle(.roundedBorder)
                             .controlSize(.large)
                         instructions.font(.footnote).foregroundStyle(.secondary)
+                    }
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Cloudflare Access (optional)").font(.headline)
+                        accessFields
+                            .textFieldStyle(.roundedBorder)
+                            .controlSize(.large)
+                        accessInstructions.font(.footnote).foregroundStyle(.secondary)
                     }
                     if let error = store.error {
                         Text(error).font(.callout).foregroundStyle(.red)
@@ -291,12 +300,31 @@ struct ServerSettings: View {
                     Button(store.syncing ? "Syncing…" : "Sync now") { Task { await store.sync() } }
                         .disabled(store.syncing)
                     Button("Disconnect", role: .destructive) { store.disconnect() }
-                } footer: { Text("Disconnecting removes the owner credential. Tasks and queued changes stay on this device.") }
+                } footer: { Text("Disconnecting removes the owner credential and Access service token. Tasks and queued changes stay on this device.") }
+                Section {
+                    LabeledContent("Service token", value: store.usesAccess ? "Saved in Keychain" : "Not used")
+                    accessFields
+                    Button(store.usesAccess && accessID.isEmpty && accessSecret.isEmpty ? "Remove Access token" : "Save Access token") {
+                        focused = nil
+                        let id = accessID
+                        let secret = accessSecret
+                        accessSecret = ""
+                        Task {
+                            await store.updateAccess(id: id, secret: secret)
+                            if store.error == nil { accessID = "" }
+                        }
+                    }
+                    .accessibilityIdentifier("sync.accessSave")
+                    .disabled(store.syncing || (!store.usesAccess && accessID.isEmpty && accessSecret.isEmpty))
+                } header: { Text("Cloudflare Access") } footer: { accessInstructions }
             } else {
                 Section {
                     fields
                     connectButton
                 } footer: { instructions }
+                Section {
+                    accessFields
+                } header: { Text("Cloudflare Access (optional)") } footer: { accessInstructions }
             }
             Section {
                 LabeledContent("Pending edits", value: String(store.pendingCount))
@@ -317,6 +345,29 @@ struct ServerSettings: View {
 
     private var instructions: Text {
         Text("Use your HTTPS address without /v1 and the server’s TOODLE_TOKEN, not a GitHub token. Your owner token is saved in Keychain.")
+    }
+
+    private var accessInstructions: Text {
+        Text("Only if your server is behind Cloudflare Access: enter a service token’s Client ID and Client Secret. Leave both blank otherwise. The secret is saved in Keychain.")
+    }
+
+    @ViewBuilder private var accessFields: some View {
+        TextField("Access Client ID", text: $accessID)
+            .accessibilityIdentifier("sync.accessId")
+            .focused($focused, equals: .accessID)
+            #if os(iOS)
+            .textInputAutocapitalization(.never)
+            #endif
+            .autocorrectionDisabled()
+            .submitLabel(.next)
+            .onSubmit { focused = .accessSecret }
+            .disabled(store.syncing)
+        SecureField("Access Client Secret", text: $accessSecret)
+            .accessibilityIdentifier("sync.accessSecret")
+            .focused($focused, equals: .accessSecret)
+            .submitLabel(.done)
+            .onSubmit { focused = nil }
+            .disabled(store.syncing)
     }
 
     @ViewBuilder private var fields: some View {
@@ -364,12 +415,20 @@ struct ServerSettings: View {
         guard ready else { return }
         let address = url
         let credential = token
-        // Clear the secure field before the connected view replaces it. The
-        // app already stores its token in Keychain, not in Passwords.
+        let id = accessID
+        let secret = accessSecret
+        // Clear the secure fields before the connected view replaces them. The
+        // app already stores its credentials in Keychain, not in Passwords.
         token = ""
+        accessSecret = ""
         Task {
-            await store.connect(url: address, token: credential)
-            if !store.connected && token.isEmpty { token = credential }
+            await store.connect(url: address, token: credential, accessID: id, accessSecret: secret)
+            if store.connected {
+                accessID = ""
+            } else {
+                if token.isEmpty { token = credential }
+                if accessSecret.isEmpty { accessSecret = secret }
+            }
         }
     }
 }

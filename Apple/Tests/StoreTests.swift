@@ -4,8 +4,11 @@ import XCTest
 
 private final class TestCredentials: StoreCredentials {
     var values: [String: String] = [:]
+    var accessTokens: [String: AccessToken] = [:]
     func token(for endpoint: String) -> String? { values[endpoint] }
     func setToken(_ token: String?, for endpoint: String) { values[endpoint] = token }
+    func access(for endpoint: String) -> AccessToken? { accessTokens[endpoint] }
+    func setAccess(_ access: AccessToken?, for endpoint: String) { accessTokens[endpoint] = access }
 }
 
 final class StoreTests: XCTestCase {
@@ -19,8 +22,12 @@ final class StoreTests: XCTestCase {
         super.tearDown()
     }
 
-    private func reply(_ request: URLRequest, _ data: Data = Data("[]".utf8), status: Int = 200) -> (Data, URLResponse) {
-        (data, HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!)
+    private let accessID = "0123456789abcdef0123456789abcdef.access"
+    private let accessSecret = String(repeating: "5e", count: 32)
+
+    private func reply(_ request: URLRequest, _ data: Data = Data("[]".utf8), status: Int = 200,
+                       headers: [String: String]? = nil) -> (Data, URLResponse) {
+        (data, HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: headers)!)
     }
 
     @MainActor
@@ -288,5 +295,130 @@ final class StoreTests: XCTestCase {
             } catch { XCTAssertTrue(error is StoreError) }
         }
         XCTAssertEqual(requests, 1)
+    }
+
+    @MainActor
+    func testAccessHeadersAccompanyEveryRequestAndPersistInKeychain() async throws {
+        var seen: [URLRequest] = []
+        let transport: SyncClient.Transport = { request in
+            seen.append(request)
+            if request.httpMethod == "POST" {
+                let body = try JSONSerialization.jsonObject(with: XCTUnwrap(request.httpBody)) as? [String: Any]
+                let record = Toodle(id: body?["id"] as? String ?? "", listId: "work", title: "Synced", version: 1)
+                return self.reply(request, try Wire.encode(record))
+            }
+            return self.reply(request)
+        }
+        let store = Store(directory: directory, credentials: credentials, transport: transport)
+        XCTAssertTrue(store.save(Toodle(listId: "work", title: "Synced")))
+        await store.connect(url: base, token: token, accessID: " \(accessID) ", accessSecret: accessSecret)
+        XCTAssertNil(store.error)
+        XCTAssertTrue(store.usesAccess)
+        XCTAssertEqual(credentials.accessTokens[base], AccessToken(clientID: accessID, clientSecret: accessSecret))
+        XCTAssertEqual(Set(seen.map { $0.httpMethod ?? "" }), ["GET", "POST"])
+        for request in seen {
+            XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Bearer \(token)")
+            XCTAssertEqual(request.value(forHTTPHeaderField: "CF-Access-Client-Id"), accessID)
+            XCTAssertEqual(request.value(forHTTPHeaderField: "CF-Access-Client-Secret"), accessSecret)
+        }
+        let file = try Data(contentsOf: directory.appending(path: "ordinary-v1.json"))
+        XCTAssertNil(file.range(of: Data(accessSecret.utf8)))
+
+        seen.removeAll()
+        let reopened = Store(directory: directory, credentials: credentials, transport: transport)
+        XCTAssertTrue(reopened.usesAccess)
+        await reopened.sync()
+        XCTAssertFalse(seen.isEmpty)
+        XCTAssertTrue(seen.allSatisfy { $0.value(forHTTPHeaderField: "CF-Access-Client-Secret") == accessSecret })
+
+        seen.removeAll()
+        await reopened.updateAccess(id: "", secret: "")
+        XCTAssertFalse(reopened.usesAccess)
+        XCTAssertNil(credentials.accessTokens[base])
+        XCTAssertFalse(seen.isEmpty)
+        XCTAssertTrue(seen.allSatisfy { $0.value(forHTTPHeaderField: "CF-Access-Client-Id") == nil })
+
+        await reopened.updateAccess(id: accessID, secret: accessSecret)
+        XCTAssertTrue(reopened.usesAccess)
+        reopened.disconnect()
+        XCTAssertTrue(credentials.values.isEmpty)
+        XCTAssertTrue(credentials.accessTokens.isEmpty)
+    }
+
+    @MainActor
+    func testBlankAccessFieldsSendNoHeadersAndHalfTokensAreRejected() async throws {
+        var seen: [URLRequest] = []
+        let store = Store(directory: directory, credentials: credentials, transport: { request in
+            seen.append(request)
+            return self.reply(request)
+        })
+        await store.connect(url: base, token: token, accessID: accessID, accessSecret: " ")
+        XCTAssertTrue(store.error?.contains("both") == true)
+        XCTAssertTrue(seen.isEmpty)
+        XCTAssertFalse(store.connected)
+        await store.connect(url: base, token: token, accessID: "", accessSecret: "")
+        XCTAssertTrue(store.connected)
+        XCTAssertFalse(store.usesAccess)
+        XCTAssertFalse(seen.isEmpty)
+        XCTAssertTrue(seen.allSatisfy {
+            $0.value(forHTTPHeaderField: "CF-Access-Client-Id") == nil
+                && $0.value(forHTTPHeaderField: "CF-Access-Client-Secret") == nil
+        })
+        XCTAssertTrue(credentials.accessTokens.isEmpty)
+    }
+
+    @MainActor
+    func testCloudflareAccessBlocksExplainTheServiceToken() async throws {
+        let html = Data("<!DOCTYPE html><title>Sign in ・ Cloudflare Access</title>".utf8)
+        let responses: [(Int, [String: String], Data)] = [
+            (302, ["Location": "https://team.cloudflareaccess.com/cdn-cgi/access/login/todo.example.com"], Data()),
+            (403, ["Content-Type": "text/html", "CF-Ray": "8f00000000000000-SEA"], Data("Forbidden".utf8)),
+            (401, ["Content-Type": "text/html", "Server": "cloudflare"], Data()),
+            (200, ["Content-Type": "text/html; charset=utf-8"],
+             Data("<a href=\"https://team.cloudflareaccess.com/cdn-cgi/access/login\">Sign in</a>".utf8)),
+            (403, ["Content-Type": "text/html"], html),
+        ]
+        for (status, headers, body) in responses {
+            let transport: SyncClient.Transport = { request in self.reply(request, body, status: status, headers: headers) }
+            for access in [nil, AccessToken(clientID: accessID, clientSecret: accessSecret)] {
+                let client = try SyncClient(url: base, token: token, access: access, transport: transport)
+                do {
+                    _ = try await client.request("GET", "/v1/agents")
+                    XCTFail("Expected an Access failure for \(status)")
+                } catch let failure as AccessFailure {
+                    XCTAssertEqual(failure.configured, access != nil)
+                    XCTAssertTrue(failure.localizedDescription.contains("Cloudflare Access rejected the request"))
+                    XCTAssertTrue(failure.localizedDescription.contains("Settings"))
+                }
+            }
+        }
+
+        let store = Store(directory: directory, credentials: credentials, transport: { request in
+            self.reply(request, status: 302, headers: ["Location": "https://team.cloudflareaccess.com/cdn-cgi/access/login"])
+        })
+        await store.connect(url: base, token: token)
+        XCTAssertTrue(store.error?.contains("Cloudflare Access rejected the request") == true)
+        XCTAssertFalse(store.connected)
+    }
+
+    @MainActor
+    func testServerErrorsAndOtherRedirectsAreNotMistakenForAccess() async throws {
+        let cases: [(Int, [String: String], Data)] = [
+            (403, ["Content-Type": "application/json", "CF-Ray": "8f00000000000000-SEA"],
+             Data(#"{"detail":"agent tokens cannot use owner routes"}"#.utf8)),
+            (401, ["Content-Type": "application/json"], Data(#"{"detail":"invalid token"}"#.utf8)),
+            (302, ["Location": "https://other.example.test/"], Data()),
+        ]
+        for (status, headers, body) in cases {
+            let client = try SyncClient(url: base, token: token, transport: { request in
+                self.reply(request, body, status: status, headers: headers)
+            })
+            do {
+                _ = try await client.request("GET", "/v1/agents")
+                XCTFail("Expected a failure for \(status)")
+            } catch {
+                XCTAssertFalse(error is AccessFailure, "\(status) misread as Access")
+            }
+        }
     }
 }
