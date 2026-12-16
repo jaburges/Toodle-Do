@@ -56,7 +56,11 @@ receive subsequent releases through the Docker Manager update check.
 ## Unraid
 
 Follow the [Unraid installation and update guide](../unraid/README.md).
-The private Actions artifact includes the XML, logo, installer and instructions.
+The Actions artifact includes the XML, logo, installer and instructions.
+Without private image access, build `toodle-do:local` from source on the
+host and set the template's Repository to that tag before applying. If
+Docker Manager requires a registry pull, use Docker Compose instead.
+Local builds need manual rebuilds; UI registry updates are for the GHCR image.
 Keep the `:latest` tag and use **Docker → Check for Updates → Update**.
 The image is updated independently of the saved host template.
 
@@ -104,8 +108,8 @@ or internet. Keep `/mcp` private unless separately configured for agent use.
 ### Home Assistant integration (Core 2026.12 or later)
 
 1. From a local checkout copy `custom_components/toodle_do` into
-   `/config/custom_components/toodle_do` and restart Core. Once the code is
-   on GitHub, the alternative is HACS → Custom repositories → add
+   `/config/custom_components/toodle_do` and restart Core. Alternatively,
+   in HACS → Custom repositories, add
    `https://github.com/jaburges/Toodle-Do` as **Integration**, download
    Toodle-Do and restart. Use one installation method.
 2. Prefer a dedicated, revocable agent token from the owner's agent settings

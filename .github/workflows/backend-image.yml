@@ -19,7 +19,8 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'jaburges/Toodle-Do' && github.ref == 'refs/heads/main' && github.event.repository.private
+    # The source is public. Only upstream main can publish the private package.
+    if: github.repository == 'jaburges/Toodle-Do' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     env:
@@ -84,7 +85,7 @@ jobs:
             uv run --project backend --python 3.13 --locked python backend/tests/docker_smoke.py
           done
 
-      - name: Prepare the private Unraid kit
+      - name: Prepare the Unraid kit
         run: |
           mkdir kit
           cp unraid/{toodle-do.xml,install.sh,README.md} backend/toodle/icon.png kit/

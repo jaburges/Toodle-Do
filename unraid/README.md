@@ -2,6 +2,8 @@
 
 Use a current Unraid release with Docker enabled and the `appdata` share on
 local storage. This is an API and MCP service, not a browser dashboard.
+The template uses a private prebuilt image. Without registry access, see
+[building from source](https://github.com/jaburges/Toodle-Do/blob/main/docs/hosting.md#unraid).
 
 ## One-time installation
 
