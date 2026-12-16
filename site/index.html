@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8faf3" />
+    <title>Toodle-Do — A task list for you and your AI agents</title>
+    <meta
+      name="description"
+      content="Plan your day on iPhone, Mac and Windows. Host your own lists, review suggestions from AI agents over MCP and bring your tasks from Microsoft To Do."
+    />
+    <link rel="icon" href="assets/icon.png" />
+    <link rel="apple-touch-icon" href="assets/icon.png" />
+    <link
+      rel="preload"
+      href="assets/manrope.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="assets/instrument-serif.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="demo.js"></script>
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="arrow" viewBox="0 0 24 24">
+        <path d="M4 12h16m-7-7 7 7-7 7" />
+      </symbol>
+      <symbol id="spark" viewBox="0 0 24 24">
+        <path
+          d="M10 4c1 7 2 8 8 9-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-2 8-9Zm9-3v6m-3-3h6"
+        />
+      </symbol>
+      <symbol id="check" viewBox="0 0 24 24">
+        <path d="m4 12 5 5L20 6" />
+      </symbol>
+      <symbol id="sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="5" />
+        <path
+          d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"
+        />
+      </symbol>
+      <symbol id="cloud" viewBox="0 0 24 24">
+        <path d="M7 19a5.5 5.5 0 0 1-1-11 7 7 0 0 1 13 2 4.6 4.6 0 0 1-1 9Z" />
+      </symbol>
+      <symbol id="server" viewBox="0 0 24 24">
+        <rect x="2" y="3" width="20" height="7" rx="2" />
+        <rect x="2" y="14" width="20" height="7" rx="2" />
+        <path d="M6 6.5h1m-1 11h1" />
+      </symbol>
+      <symbol id="house" viewBox="0 0 24 24">
+        <path d="m2 11 10-9 10 9M5 9v12h14V9m-7 12v-7l-3-3m3 5 4-4" />
+      </symbol>
+    </svg>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="wrap">
+      <a class="brand" href="./"
+        ><img src="assets/icon.png" alt="" width="42" height="42" />Toodle-Do</a
+      >
+      <nav aria-label="Main">
+        <a href="#agents">AI agents</a>
+        <a href="#apps">Apps &amp; widgets</a>
+        <a href="#install">Self-host</a>
+        <a href="https://github.com/jaburges/Toodle-Do/wiki">Wiki</a>
+      </nav>
+      <a class="github" href="https://github.com/jaburges/Toodle-Do"
+        >GitHub
+        <svg class="ico diagonal" aria-hidden="true"><use href="#arrow" /></svg
+      ></a>
+    </header>
+    <main id="main">
+      <div class="sky">
+        <section class="hero wrap" aria-labelledby="headline">
+          <div class="intro">
+            <p class="eyebrow">
+              <span class="day-dot"></span> Open-source task manager
+            </p>
+            <h1 id="headline">
+              Your agent<br />suggests.<br /><em>You decide.</em>
+            </h1>
+            <p class="lead">
+              One to-do list for you and your AI agents. Let them plan the
+              details, review their suggestions on your phone and keep your
+              tasks on your own server.
+            </p>
+            <div class="actions">
+              <a class="button" href="#install"
+                >Get Toodle-Do
+                <svg class="ico" aria-hidden="true"><use href="#arrow" /></svg
+              ></a>
+              <a class="button light" href="#agents">Connect an agent</a>
+            </div>
+            <p class="platforms">
+              iPhone &nbsp; · &nbsp; Mac &nbsp; · &nbsp; Windows
+            </p>
+          </div>
+          <div class="scene">
+            <div class="sun"></div>
+            <svg
+              class="birds"
+              viewBox="0 0 130 90"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.6"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M3 33q14-2 23 8 6-14 22-14M69 12q10-2 15 6 4-10 17-11M62 64q7-2 13 4 5-8 13-8"
+              />
+            </svg>
+            <div class="phone">
+              <img
+                id="hero-screen"
+                src="assets/today.webp"
+                width="804"
+                height="1748"
+                alt="Today on iPhone, with the Pack for the coast task in Trips."
+                fetchpriority="high"
+              />
+            </div>
+            <div class="proposal">
+              <div class="proposal-top">
+                <span class="spark"
+                  ><svg class="ico" aria-hidden="true">
+                    <use href="#spark" /></svg
+                ></span>
+                <div>
+                  <strong>Travel planner</strong
+                  ><small>AI suggestion · Demo</small>
+                </div>
+              </div>
+              <p id="outcome" role="status">
+                Add a packing checklist to <strong>Pack for the coast</strong>?
+              </p>
+              <div id="choices" hidden>
+                <button type="button" id="dismiss">Dismiss</button>
+                <button type="button" class="accept" id="approve">
+                  <svg class="ico" aria-hidden="true">
+                    <use href="#check" />
+                  </svg>
+                  Approve
+                </button>
+              </div>
+              <button type="button" id="reset" hidden>Try again</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section id="agents" class="wrap section agents">
+        <div>
+          <p class="eyebrow">
+            <svg class="ico" aria-hidden="true"><use href="#spark" /></svg> AI
+            agents · MCP
+          </p>
+          <h2>Give each agent<br /><em>its own role.</em></h2>
+          <p>
+            “What’s overdue?” and “Move my deadlines” need different
+            permissions. Connect each assistant with its own revocable token.
+          </p>
+          <a
+            class="text-link"
+            href="https://github.com/jaburges/Toodle-Do/wiki/Connect-an-agent"
+            >Set up an agent
+            <svg class="ico" aria-hidden="true"><use href="#arrow" /></svg
+          ></a>
+          <a
+            class="text-link"
+            href="https://github.com/jaburges/Toodle-Do/wiki/AI-agent-instructions"
+            >Instructions for AI agents
+            <svg class="ico" aria-hidden="true"><use href="#arrow" /></svg
+          ></a>
+        </div>
+        <div class="roles">
+          <div>
+            <span>01</span>
+            <div>
+              <h3>Read</h3>
+              <p>
+                “What’s due before I leave on Friday?” Get a summary without
+                changing anything.
+              </p>
+            </div>
+          </div>
+          <div>
+            <span>02</span>
+            <div>
+              <h3>Suggest</h3>
+              <p>
+                “Turn these trip notes into a packing list.” Review the proposed
+                edits before they land.
+              </p>
+            </div>
+          </div>
+          <div>
+            <span>03</span>
+            <div>
+              <h3>Write</h3>
+              <p>
+                “Add sunscreen to Shopping.” Allow direct edits. Deleting
+                records requires an extra grant.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="compatibility">
+          <h3>GrokBot, Duet, Dots, Muse, OpenClaw or Autopilots?</h3>
+          <p>
+            Check your client or adapter for MCP Streamable HTTP and Bearer
+            authentication. These are examples, not verified integrations. All
+            three roles can read all ordinary lists. The Apple private vault
+            stays separate.
+          </p>
+        </div>
+      </section>
+
+      <section id="apps" class="app-section">
+        <div class="wrap section apps">
+          <div class="gallery">
+            <div class="phone">
+              <img
+                id="app-screen"
+                src="assets/agents.webp"
+                alt="iPhone showing pending proposals from Travel planner and other example agents."
+                width="804"
+                height="1748"
+                loading="lazy"
+              />
+            </div>
+            <div
+              class="switcher"
+              role="group"
+              aria-label="Choose iPhone screenshot"
+              hidden
+            >
+              <button type="button" data-screen="agents" aria-pressed="true">
+                Proposals
+              </button>
+              <button type="button" data-screen="steps" aria-pressed="false">
+                Checklist
+              </button>
+              <button type="button" data-screen="evening" aria-pressed="false">
+                Evening
+              </button>
+            </div>
+          </div>
+          <div>
+            <p class="eyebrow">
+              <svg class="ico" aria-hidden="true"><use href="#sun" /></svg> On
+              your devices
+            </p>
+            <h2>From your pocket<br /><em>to your desk.</em></h2>
+            <p>
+              Capture a thought with Siri or the Action Button. Check what’s
+              next on your iPhone, then finish the list on Mac or Windows. Work
+              offline and sync when you’re back.
+            </p>
+            <div
+              class="widgets"
+              role="group"
+              aria-label="Illustrations of the two iPhone Home Screen widgets"
+            >
+              <div class="widget next">
+                <strong
+                  ><svg class="ico" aria-hidden="true"><use href="#sun" /></svg>
+                  Next up</strong
+                >
+                <b>Pack for the coast</b>
+                <span>5:00 PM</span>
+              </div>
+              <div class="widget day">
+                <strong
+                  ><svg class="ico" aria-hidden="true"><use href="#sun" /></svg>
+                  My Day <small>3</small><b>+</b></strong
+                >
+                <span>Pack for the coast</span><span>Water the herbs</span
+                ><span>Pick up peaches</span>
+              </div>
+            </div>
+            <small
+              >Widget previews · Reopen Toodle-Do to apply queued
+              completions.</small
+            >
+            <p>
+              Set a reminder separately from a deadline. Choose device
+              notifications or link a one-way copy to Apple Reminders. For a
+              daily briefing, point your server at a trusted webhook.
+            </p>
+            <a
+              class="text-link"
+              href="https://github.com/jaburges/Toodle-Do/wiki/Human-instructions"
+              >Build and use the apps
+              <svg class="ico" aria-hidden="true"><use href="#arrow" /></svg
+            ></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap section install" id="install">
+        <p class="eyebrow">Install Toodle-Do</p>
+        <h2>Run with <em>Docker.</em></h2>
+        <p>
+          Pull the public server image for Linux AMD64 or ARM64.
+          No GitHub login or build required.
+        </p>
+        <div class="quickstart">
+          <div class="command">
+            <pre><code id="pull">docker pull ghcr.io/jaburges/toodle-do:latest</code></pre>
+            <button type="button" data-copy="pull" aria-live="polite" hidden>Copy</button>
+          </div>
+          <details>
+            <summary>First install? Start your server</summary>
+            <p>Run once in a private folder using a POSIX shell with OpenSSL.</p>
+            <div class="command">
+              <pre><code id="run">(umask 077; set -C; printf 'TOODLE_TOKEN=%s\n' "$(openssl rand -hex 32)" &gt; toodle.env) &amp;&amp;
+docker run -d --name toodle-do --restart unless-stopped \
+  --env-file toodle.env -v toodle-data:/data \
+  -p 127.0.0.1:8765:8765 --cap-drop ALL --security-opt no-new-privileges \
+  ghcr.io/jaburges/toodle-do:latest</code></pre>
+              <button type="button" data-copy="run" aria-live="polite" hidden>Copy</button>
+            </div>
+            <p>
+              Keep <code>toodle.env</code> private. It holds your owner token.
+              Check <code>http://127.0.0.1:8765/health</code> on this computer.
+              For other devices, <a href="https://github.com/jaburges/Toodle-Do/wiki/Docker-and-Hostinger#connect-another-device-over-https">set up HTTPS</a>.
+            </p>
+          </details>
+        </div>
+        <p>
+          <a href="https://github.com/jaburges/Toodle-Do/wiki/Docker-and-Hostinger#run-with-docker">Docker guide</a> ·
+          <a href="https://github.com/jaburges/Toodle-Do/wiki/Docker-and-Hostinger#docker-compose-alternative">Compose</a> ·
+          <a href="https://github.com/jaburges/Toodle-Do/wiki/Server-care#update">Update a server</a> ·
+          <a href="https://github.com/jaburges/Toodle-Do/wiki/Human-instructions#start-with-one-device">Get the apps</a>
+        </p>
+        <div class="hosts">
+          <a
+            href="https://github.com/jaburges/Toodle-Do/wiki/Docker-and-Hostinger#hostinger-vps"
+          >
+            <svg class="ico" aria-hidden="true"><use href="#cloud" /></svg>
+            <h3>Hostinger VPS</h3>
+            <p>
+              Run the same image on a paid cloud server. Keep your lists
+              available when your home computer is off.
+            </p>
+            <strong
+              >Cloud setup
+              <svg class="ico" aria-hidden="true"><use href="#arrow" /></svg
+            ></strong>
+          </a>
+          <a href="https://github.com/jaburges/Toodle-Do/wiki/Unraid">
+            <svg class="ico" aria-hidden="true"><use href="#server" /></svg>
+            <h3>Unraid</h3>
+            <p>
+              Install the template on your own hardware and update
+              <code>:latest</code> from Docker Manager.
+            </p>
+            <strong
+              >Unraid setup
+              <svg class="ico" aria-hidden="true"><use href="#arrow" /></svg
+            ></strong>
+          </a>
+          <a href="https://github.com/jaburges/Toodle-Do/wiki/Home-Assistant">
+            <svg class="ico" aria-hidden="true"><use href="#house" /></svg>
+            <h3>Home Assistant</h3>
+            <p>
+              Host the add-on on Home Assistant OS. Already have a server?
+              Connect it with HACS instead.
+            </p>
+            <strong
+              >Home Assistant setup
+              <svg class="ico" aria-hidden="true"><use href="#arrow" /></svg
+            ></strong>
+          </a>
+        </div>
+        <small
+          >No Toodle-Do subscription. Hosting, hardware, signing and third-party
+          AI services may cost extra.</small
+        >
+      </section>
+      <section class="migration">
+        <div class="wrap">
+          <div>
+            <h2>Leaving Microsoft To Do?</h2>
+            <p>
+              Microsoft
+              <a
+                href="https://support.microsoft.com/en-us/planner/to-do-to-planner"
+                >retires its To Do apps on June 30, 2027</a
+              >. Preview your lists before importing them. The one-way importer
+              leaves the originals alone and keeps attachments in your local
+              archive.
+            </p>
+          </div>
+          <a
+            class="button"
+            href="https://github.com/jaburges/Toodle-Do/wiki/Microsoft-To-Do"
+            >Preview the move
+            <svg class="ico" aria-hidden="true"><use href="#arrow" /></svg
+          ></a>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      <a class="brand" href="./"
+        ><img src="assets/icon.png" alt="" width="34" height="34" />Toodle-Do</a
+      >
+      <a href="https://github.com/jaburges/Toodle-Do/wiki/Human-instructions"
+        >For people</a
+      >
+      <a href="https://github.com/jaburges/Toodle-Do/wiki/AI-agent-instructions"
+        >For agents</a
+      >
+      <a href="https://github.com/jaburges/Toodle-Do/blob/main/LICENSE"
+        >Apache 2.0</a
+      >
+      <a href="https://github.com/jaburges/Toodle-Do">GitHub</a>
+    </footer>
+  </body>
+</html>

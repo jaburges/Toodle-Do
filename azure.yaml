@@ -1,0 +1,7 @@
+name: toodle-do-site
+services:
+  web:
+    project: ./site
+    host: staticwebapp
+    language: js
+    dist: dist

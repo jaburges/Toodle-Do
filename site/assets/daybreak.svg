@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1600 390" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#9edbd0"/>
+      <stop offset="1" stop-color="#e6f6ec"/>
+    </linearGradient>
+    <linearGradient id="far">
+      <stop stop-color="#bce3d9"/>
+      <stop offset=".33" stop-color="#e6f3e6"/>
+      <stop offset=".7" stop-color="#b3dfcf"/>
+      <stop offset="1" stop-color="#81c4b2"/>
+    </linearGradient>
+    <linearGradient id="near">
+      <stop stop-color="#429b8f"/>
+      <stop offset=".5" stop-color="#94d5bd"/>
+      <stop offset="1" stop-color="#218479"/>
+    </linearGradient>
+    <path id="pine" d="M0 0 12 30 6 28 16 52 9 49 20 74 3 71 3 83H-3V71L-20 74-9 49-16 52-6 28-12 30Z"/>
+    <g id="grove">
+      <use xlink:href="#pine" transform="translate(0 34) scale(.6)"/>
+      <use xlink:href="#pine" x="26"/>
+      <use xlink:href="#pine" transform="translate(51 19) scale(.8)"/>
+      <use xlink:href="#pine" transform="translate(70 40) scale(.54)"/>
+    </g>
+  </defs>
+  <path fill="url(#far)" d="M0 195 88 245 136 231 213 265 321 283 403 261 485 277 575 260 664 271 837 202 900 221 1009 149 1122 200 1257 130 1326 166 1464 45 1510 82 1600 20V390H0Z"/>
+  <path fill="#fff9e7" opacity=".83" d="m1403 99 61-54 46 37-31-12-10 11-11-14-21 26 3-11Z"/>
+  <path fill="#88cbbb" d="m1600 99-113 87-39-10-54 45-62-21-75 42-69-53-126 42-121-2-86 39-138 37h883Z"/>
+  <path fill="url(#water)" d="M0 295H1600V390H0Z"/>
+  <path fill="#fff9db" opacity=".85" d="m832 303 246-2-71 5zm-102 15 242-4-34 6zm-54 27 191-7-48 9zm180 16 128-3-35 7zm-96 17 135-7-25 8z"/>
+  <path fill="url(#near)" d="M0 236 104 279 170 264 273 296 392 304 478 296 639 309 495 324 365 332 0 378ZM1600 146 1447 239 1380 226 1297 262 1152 282 989 312 1242 327 1600 366Z"/>
+  <g fill="#19776c">
+    <use xlink:href="#grove" transform="translate(1433 197) scale(.95) rotate(-8)"/>
+    <use xlink:href="#grove" transform="translate(237 293) scale(.39)"/>
+    <path d="M0 264 145 320 250 311 304 330 454 351 175 390H0ZM1600 201 1466 271 1391 284 1324 315 1230 320 1088 350 1455 390H1600Z"/>
+  </g>
+  <g fill="#104f4b">
+    <use xlink:href="#grove" transform="translate(3 219) scale(1.45)"/>
+    <use xlink:href="#grove" transform="translate(121 299) scale(.79)"/>
+    <use xlink:href="#grove" transform="translate(1488 117) scale(2.2)"/>
+    <use xlink:href="#grove" transform="translate(1380 247) scale(1.16)"/>
+    <path d="M0 312 129 355 188 355 323 390H0ZM1600 243 1510 308 1376 339 1272 390H1600Z"/>
+  </g>
+</svg>
