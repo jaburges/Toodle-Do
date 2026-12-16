@@ -93,11 +93,13 @@ jobs:
         run: |
           xcodebuild build -project Apple/ToodleDo.xcodeproj -scheme 'Toodle-Do macOS' \
             -configuration Release -destination 'generic/platform=macOS' -derivedDataPath "$RUNNER_TEMP/build" \
-            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$VERSION" -quiet
           app="$RUNNER_TEMP/build/Build/Products/Release/Toodle-Do.app"
           codesign --verify --deep --strict "$app"
-          codesign --display --entitlements - --xml "$app" | plutil -p -
+          codesign --display --entitlements - --xml "$app" > "$RUNNER_TEMP/entitlements.plist"
+          plutil -p "$RUNNER_TEMP/entitlements.plist"
+          ! grep -q get-task-allow "$RUNNER_TEMP/entitlements.plist"
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$VERSION"
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Contents/Info.plist")" = "$VERSION"
           lipo -archs "$app/Contents/MacOS/Toodle-Do"
