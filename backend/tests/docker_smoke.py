@@ -44,15 +44,18 @@ def instance(volume, token):
             trust_env=False,
             headers={"Authorization": f"Bearer {token}"},
         ) as client:
-            for _ in range(300):
+            # Cold Python imports under QEMU on the amd64 runner can exceed 30s.
+            deadline = time.monotonic() + 120
+            while time.monotonic() < deadline:
                 try:
                     if client.get("/health").status_code == 200:
                         break
                 except httpx.TransportError:
                     pass
-                time.sleep(0.1)
+                time.sleep(0.5)
             else:
-                raise RuntimeError(docker("logs", container))
+                logs = docker("logs", "--tail", "40", container, stderr=subprocess.STDOUT)
+                raise RuntimeError(f"Container did not become healthy within 120s: {logs}")
             logo = client.get("/icon.png", headers={"Authorization": ""}).raise_for_status()
             assert logo.headers["content-type"] == "image/png"
             assert logo.content.startswith(b"\x89PNG\r\n\x1a\n")
