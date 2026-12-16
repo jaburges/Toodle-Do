@@ -26,10 +26,25 @@ xcodebuild -project Apple/ToodleDo.xcodeproj -scheme 'Toodle-Do iOS' \
   -parallel-testing-enabled NO test
 ```
 
-Substitute an installed simulator. The UI test uses a Debug-only isolated workspace.
+Substitute an installed simulator. The UI tests use a Debug-only isolated workspace.
 An unsigned binary or ad hoc signature does not prove team signing, Keychain,
 App Group, widget, Action Button or system permission behavior. Test those locally
 on a signed device and Mac using [the device checklist](../Apple/System.md).
+
+### Optional server and Face ID regression test
+
+Use a **disposable iPhone simulator and test backend**. The test exercises
+real Keychain writes and the simulator's system authentication prompt. Never
+use a production owner token; test recordings and logs are not private storage.
+
+1. On a fresh simulator, choose **Features → Face ID → Enrolled**. Start a
+   disposable backend on `127.0.0.1:18765` using a generated test owner token.
+2. Run the iOS `xcodebuild` command above with the simulator as the destination
+   and `TEST_RUNNER_TOODLE_UI_TEST_TOKEN` set to that test token in the shell.
+   Without this variable the live test skips; the offline tests still run.
+3. At the Face ID prompt choose **Features → Face ID → Matching Face**.
+   The test must open the vault, lock it again, return to Sync server and
+   disconnect. It does not create a vault or submit any tasks.
 
 ## What the account owner needs to do
 

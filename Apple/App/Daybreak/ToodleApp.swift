@@ -29,12 +29,19 @@ private struct TestWorkspace: View {
     @StateObject private var store = Store(directory: URL.temporaryDirectory.appending(path: UUID().uuidString))
     @StateObject private var prefs = Preferences(defaults: UserDefaults(suiteName: UUID().uuidString)!)
     @State private var selection = "today"
+    private let defaults: UserDefaults = {
+        let suite = UserDefaults(suiteName: "TestWorkspace")!
+        if ProcessInfo.processInfo.arguments.contains("-firstLaunch") {
+            suite.removePersistentDomain(forName: "TestWorkspace")
+        }
+        return suite
+    }()
 
     var body: some View {
         Workspace(selection: $selection, now: .now)
             .environmentObject(store)
             .environmentObject(prefs)
-            .defaultAppStorage(UserDefaults(suiteName: "TestWorkspace")!)
+            .defaultAppStorage(defaults)
     }
 }
 #endif
@@ -111,6 +118,7 @@ private struct Workspace: View {
     @EnvironmentObject private var prefs: Preferences
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("seenSwipeIntro") private var seen = false
+    @AppStorage("serverSetupComplete") private var setupComplete = false
     @AppStorage("defaultList") private var defaultList = "personal"
     @Binding var selection: String
     let now: Date
@@ -141,10 +149,13 @@ private struct Workspace: View {
     }
 
     var body: some View {
-        layout
+        entry
+            .onChange(of: store.serverURL, initial: true) {
+                if !store.serverURL.isEmpty { setupComplete = true }
+                undo = nil
+            }
             .sheet(item: $panel) { route in sheet(route.page).daybreakSheet() }
             .onChange(of: selection) { endSearch(); seen = true }
-            .onChange(of: store.serverURL) { undo = nil }
             .onChange(of: panel?.id) { if panel != nil { seen = true } }
             .onOpenURL { url in
                 guard url.scheme == "toodledo", panel == nil else { return }
@@ -158,6 +169,17 @@ private struct Workspace: View {
                 default: break
                 }
             }
+    }
+
+    @ViewBuilder private var entry: some View {
+        if !setupComplete && !store.loadFailed && store.serverURL.isEmpty {
+            ServerSettings(onSkip: {
+                store.error = nil
+                setupComplete = true
+            })
+        } else {
+            layout
+        }
     }
 
     @ViewBuilder private var layout: some View {

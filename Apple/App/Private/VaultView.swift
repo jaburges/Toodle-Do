@@ -8,82 +8,105 @@ struct VaultView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var phase
     @State private var authentication: LAContext?
-    @State private var unlocked: UUID?
-    @State private var denied = false
+    @State private var unlocked = false
+    @State private var awaitingActivation = false
+    @State private var failure: String?
 
     var body: some View {
-        ZStack {
-            Group {
-                if let unlocked {
-                    VaultWorkspace(lock: lock)
-                        .id(unlocked)
-                } else {
-                    NavigationStack {
-                        Form {
-                            Section {
-                                Label("Private lists", systemImage: "lock.shield.fill")
-                                    .font(.title2.bold())
-                                Text("Opt in to a separate encrypted vault on this device. Your ordinary lists aren’t moved or copied.")
-                                Text("No server sync, widgets, reminders, Siri, Home Assistant or automatic AI access. Backups and recovery are your responsibility.")
-                                Button("Authenticate to continue", systemImage: "lock.open", action: authenticate)
-                                    .disabled(authentication != nil)
-                                if denied {
-                                    Text("Authentication didn’t complete. Set up device authentication or try again.")
-                                        .foregroundStyle(.secondary)
-                                }
-                            } footer: {
-                                Text("Uses device biometrics or your passcode or password. Continuing does not create a vault.")
-                            }
-                        }
-                        .formStyle(.grouped)
-                        .navigationTitle("Privacy & encryption")
-                        .toolbar {
-                            ToolbarItem(placement: .cancellationAction) {
-                                Button("Close") { dismiss() }
-                            }
+        // Keep the device prompt outside any navigation controller. UIKit
+        // otherwise reassigns the sheet's navigation item during Face ID.
+        unlockPrompt
+            .sheet(isPresented: $unlocked) {
+                VaultWorkspace(lock: lock)
+                    .daybreakSheet()
+                    .privacySensitive()
+                    .overlay {
+                        if phase != .active {
+                            Rectangle().fill(.background).ignoresSafeArea()
+                            Image(systemName: "lock.fill").font(.largeTitle).accessibilityLabel("Private content hidden")
                         }
                     }
-                }
             }
-            .privacySensitive()
-            .opacity(phase == .active ? 1 : 0)
-            .accessibilityHidden(phase != .active)
-            if phase != .active {
-                Image(systemName: "lock.fill").font(.largeTitle).accessibilityLabel("Private content hidden")
-            }
-        }
         #if os(macOS)
         .frame(minWidth: 510, idealWidth: 580, minHeight: 490, idealHeight: 650)
         #endif
         .onChange(of: phase) { _, next in
             if next == .background { lock() }
+            if next == .active && awaitingActivation {
+                awaitingActivation = false
+                unlocked = true
+            }
             #if os(macOS)
-            if next == .inactive && unlocked != nil { lock() }
+            if next == .inactive && unlocked { lock() }
             #endif
         }
-        .onDisappear(perform: lock)
+        .onDisappear { if !unlocked { lock() } }
+    }
+
+    private var unlockPrompt: some View {
+        Form {
+            Section {
+                Label("Private lists", systemImage: "lock.shield.fill")
+                    .font(.title2.bold())
+                Text("Opt in to a separate encrypted vault on this device. Your ordinary lists aren’t moved or copied.")
+                Text("No server sync, widgets, reminders, Siri, Home Assistant or automatic AI access. Backups and recovery are your responsibility.")
+                Button("Authenticate to continue", systemImage: "lock.open", action: authenticate)
+                    .disabled(authentication != nil || awaitingActivation)
+                if let failure {
+                    Text(failure).foregroundStyle(.secondary)
+                }
+            } footer: {
+                Text("Uses device biometrics or your passcode or password. Continuing does not create a vault.")
+            }
+        }
+        .formStyle(.grouped)
+        .safeAreaInset(edge: .top) {
+            HStack {
+                Text("Privacy & encryption").font(.title2.bold())
+                Spacer()
+                Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
+            }
+            .padding()
+            .background(.bar)
+        }
     }
 
     private func authenticate() {
-        guard authentication == nil else { return }
+        guard phase == .active, authentication == nil, !awaitingActivation else { return }
         let context = LAContext()
-        denied = false
+        var error: NSError?
+        guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+            failure = error?.localizedDescription ?? "Set up a device passcode or password first."
+            return
+        }
+        failure = nil
         authentication = context
-        Task {
-            let passed = (try? await context.evaluatePolicy(
-                .deviceOwnerAuthentication, localizedReason: "Access private lists and backups."
-            )) == true
+        Task { @MainActor in
+            let passed: Bool
+            do {
+                passed = try await context.evaluatePolicy(
+                    .deviceOwnerAuthentication, localizedReason: "Access private lists and backups."
+                )
+            } catch {
+                guard authentication === context else { return }
+                failure = error.localizedDescription
+                passed = false
+            }
             guard authentication === context else { return }
             authentication = nil
             context.invalidate()
-            if passed { unlocked = UUID() } else { denied = true }
+            guard passed, phase != .background else { return }
+            // Face ID can finish before its system sheet returns the scene to active.
+            if phase == .active { unlocked = true } else { awaitingActivation = true }
         }
     }
 
     private func lock() {
-        authentication?.invalidate()
+        let pending = authentication
         authentication = nil
-        unlocked = nil
+        awaitingActivation = false
+        unlocked = false
+        pending?.invalidate()
     }
 }
 
@@ -244,7 +267,7 @@ private struct VaultWorkspace: View {
             Section("Set up on this device") {
                 Text("Private lists use AES-256 encryption with hybrid post-quantum key protection. The vault stays local unless you export it.")
                 Text("A backup reveals list IDs, recipient identities, roles and sizes. Names and tasks stay encrypted. Existing ordinary copies and backups are not erased.")
-                Button("Create private vault", systemImage: "lock.badge.plus") { session.stage() }
+                Button("Create private vault", systemImage: "lock.fill") { session.stage() }
                 NavigationLink("Restore encrypted backup", value: PrivateRoute.restore)
             }
             Section("Before you start") {

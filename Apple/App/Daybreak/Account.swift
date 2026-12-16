@@ -3,12 +3,13 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 enum AccountPage: String, CaseIterable, Identifiable {
-    case profile = "Profile", general = "General settings", fields = "Custom fields"
+    case profile = "Profile", server = "Sync server", general = "General settings", fields = "Custom fields"
     case notifications = "Notifications", privacy = "Privacy & encryption", siri = "Siri & Shortcuts"
     var id: String { rawValue }
     var symbol: String {
         switch self {
         case .profile: return "person"
+        case .server: return "server.rack"
         case .general: return "gearshape"
         case .fields: return "link"
         case .notifications: return "bell"
@@ -80,6 +81,12 @@ struct AccountSheet: View {
 
     var body: some View {
         switch page {
+        case .server:
+            NavigationStack {
+                ServerSettings().toolbar {
+                    ToolbarItem(placement: .cancellationAction) { Button("Done") { dismiss() } }
+                }
+            }
         case .privacy: VaultView()
         case .fields: FieldsView()
         default:
@@ -220,12 +227,63 @@ struct AccountSheet: View {
 }
 
 struct ServerSettings: View {
+    var onSkip: (() -> Void)? = nil
     @EnvironmentObject private var store: Store
     @State private var url = ""
     @State private var token = ""
     @State private var confirmConnect = false
+    @FocusState private var focused: Field?
+    private enum Field { case address, token }
+
+    private var ready: Bool {
+        !store.syncing && !url.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && !token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
 
     var body: some View {
+        if let onSkip {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    DaybreakLandscape()
+                        .frame(height: 142)
+                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    Text("Welcome to Toodle-Do")
+                        .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                    Text("Connect your server to sync tasks across devices, or start offline and connect later.")
+                        .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text("Sync server").font(.headline)
+                        fields
+                            .textFieldStyle(.roundedBorder)
+                            .controlSize(.large)
+                        instructions.font(.footnote).foregroundStyle(.secondary)
+                    }
+                    if let error = store.error {
+                        Text(error).font(.callout).foregroundStyle(.red)
+                    }
+                    VStack(spacing: 12) {
+                        connectButton
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.large)
+                        Button("Continue offline", action: onSkip)
+                            .disabled(store.syncing)
+                        Text("You can connect anytime from your profile → Sync server.")
+                            .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+                .padding(24).frame(maxWidth: 520).frame(maxWidth: .infinity)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            #if os(macOS)
+            .frame(minWidth: 500, minHeight: 600)
+            #endif
+        } else {
+            settings
+        }
+    }
+
+    private var settings: some View {
         Form {
             if store.connected {
                 Section {
@@ -236,17 +294,9 @@ struct ServerSettings: View {
                 } footer: { Text("Disconnecting removes the owner credential. Tasks and queued changes stay on this device.") }
             } else {
                 Section {
-                    TextField("https://your-server.example", text: $url)
-                        #if os(iOS)
-                        .textInputAutocapitalization(.never).keyboardType(.URL)
-                        #endif
-                        .autocorrectionDisabled()
-                    SecureField("Owner token", text: $token)
-                    Button("Connect and sync") { confirmConnect = true }
-                        .disabled(url.isEmpty || token.isEmpty || store.syncing)
-                } footer: {
-                    Text("Use the HTTPS base address without /v1 and the owner token from your installation. The token is stored in Keychain.")
-                }
+                    fields
+                    connectButton
+                } footer: { instructions }
             }
             Section {
                 LabeledContent("Pending edits", value: String(store.pendingCount))
@@ -262,15 +312,64 @@ struct ServerSettings: View {
         }
         .formStyle(.grouped)
         .navigationTitle("Sync server")
-        .onAppear { url = store.serverURL }
-        .confirmationDialog("Connect to this server?", isPresented: $confirmConnect) {
-            Button("Connect") {
-                let credential = token
-                token = ""
-                Task { await store.connect(url: url, token: credential) }
+        .onAppear { if url.isEmpty { url = store.serverURL } }
+    }
+
+    private var instructions: Text {
+        Text("Use your HTTPS address without /v1 and the server’s TOODLE_TOKEN, not a GitHub token. Your owner token is saved in Keychain.")
+    }
+
+    @ViewBuilder private var fields: some View {
+        TextField("https://tasks.example.com", text: $url)
+            .accessibilityLabel("Server address")
+            .accessibilityIdentifier("sync.address")
+            .focused($focused, equals: .address)
+            #if os(iOS)
+            .textContentType(.URL)
+            .textInputAutocapitalization(.never).keyboardType(.URL)
+            #endif
+            .autocorrectionDisabled()
+            .submitLabel(.next)
+            .onSubmit { focused = .token }
+            .disabled(store.syncing)
+        SecureField("Owner token", text: $token)
+            .accessibilityIdentifier("sync.token")
+            .focused($focused, equals: .token)
+            .submitLabel(.done)
+            .onSubmit { focused = nil }
+            .disabled(store.syncing)
+    }
+
+    private var connectButton: some View {
+        Button {
+            focused = nil
+            if store.pendingCount > 0 || !store.serverURL.isEmpty {
+                confirmConnect = true
+            } else {
+                connect()
             }
+        } label: {
+            Text(store.syncing ? "Connecting…" : "Connect and sync")
+                .frame(maxWidth: onSkip == nil ? nil : .infinity)
+        }
+        .disabled(!ready)
+        .confirmationDialog("Connect to this server?", isPresented: $confirmConnect) {
+            Button("Connect", action: connect)
         } message: {
-            Text("On first connection ordinary local changes will be uploaded. Switching servers replaces the synced local cache. Private lists are never sent.")
+            Text("Connecting uploads \(store.pendingCount) pending edits. Switching servers replaces the synced local cache. Private lists are never sent.")
+        }
+    }
+
+    private func connect() {
+        guard ready else { return }
+        let address = url
+        let credential = token
+        // Clear the secure field before the connected view replaces it. The
+        // app already stores its token in Keychain, not in Passwords.
+        token = ""
+        Task {
+            await store.connect(url: address, token: credential)
+            if !store.connected && token.isEmpty { token = credential }
         }
     }
 }
