@@ -99,7 +99,7 @@ jobs:
           codesign --verify --deep --strict "$app"
           codesign --display --entitlements - --xml "$app" > "$RUNNER_TEMP/entitlements.plist"
           plutil -p "$RUNNER_TEMP/entitlements.plist"
-          ! grep -q get-task-allow "$RUNNER_TEMP/entitlements.plist"
+          if grep -q get-task-allow "$RUNNER_TEMP/entitlements.plist"; then exit 1; fi
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$VERSION"
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Contents/Info.plist")" = "$VERSION"
           lipo -archs "$app/Contents/MacOS/Toodle-Do"
