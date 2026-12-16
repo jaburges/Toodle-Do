@@ -97,6 +97,7 @@ jobs:
             MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$VERSION" -quiet
           app="$RUNNER_TEMP/build/Build/Products/Release/Toodle-Do.app"
           codesign --verify --deep --strict "$app"
+          codesign --display --entitlements - --xml "$app" | plutil -p -
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$VERSION"
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Contents/Info.plist")" = "$VERSION"
           lipo -archs "$app/Contents/MacOS/Toodle-Do"
