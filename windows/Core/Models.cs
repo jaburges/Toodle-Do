@@ -43,6 +43,19 @@ public static class Wire
             throw new ArgumentException("Enter an HTTPS base URL without /v1, credentials, query or fragment. HTTP is allowed on loopback.");
         return uri;
     }
+
+    /// Validates a Cloudflare Access service token. Both blank means the server is not behind Access.
+    public static (string Id, string Secret) Access(string id, string secret)
+    {
+        id = id.Trim();
+        secret = secret.Trim();
+        if (id.Length == 0 && secret.Length == 0) return ("", "");
+        if (id.Length == 0 || secret.Length == 0)
+            throw new ArgumentException("Enter both the Access Client ID and Access Client Secret, or leave both blank.");
+        if (new[] { id, secret }.Any(v => v.Length > 512 || v.Any(c => c is < '!' or > '~')))
+            throw new ArgumentException("Enter a valid Cloudflare Access service token (visible ASCII characters, no spaces).");
+        return (id, secret);
+    }
 }
 
 public abstract record Entity(string Id, int Version);

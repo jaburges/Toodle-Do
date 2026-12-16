@@ -86,7 +86,7 @@ public partial class MainWindow
     private void Settings()
     {
         var current = workspace.Settings;
-        var form = new Form(this, "General settings", 575);
+        var form = new Form(this, "General settings", 760);
         var list = ListChoice(form, "Default list for quick capture", current.DefaultList);
         form.Note("Owner connection", true);
         form.Note("Sync sends queued changes to this server. Use HTTPS or http://localhost:8765, without /v1. " +
@@ -94,9 +94,15 @@ public partial class MainWindow
         var address = form.Text("Server base URL", current.Endpoint);
         address.IsReadOnly = current.Endpoint != "";
         var token = form.Input(current.Token == "" ? "Owner token" : "New owner token · blank keeps current", new PasswordBox());
+        form.Note("Cloudflare Access (optional)", true);
+        form.Note("Only if the server is behind Cloudflare Access: enter a service token's Client ID and Client Secret. " +
+            "Leave both blank otherwise. Clear the Client ID to stop sending the token.");
+        var accessId = form.Text("Access Client ID", current.AccessClientId);
+        var accessSecret = form.Input(current.AccessClientSecret == ""
+            ? "Access Client Secret" : "New Access Client Secret · blank keeps current", new PasswordBox());
         if (current.Token != "") form.Command("Disconnect", () =>
         {
-            workspace.Configure(current with { Token = "" });
+            workspace.Configure(current with { Token = "", AccessClientId = "", AccessClientSecret = "" });
             form.DialogResult = true;
         });
         if (form.Run(() =>
@@ -108,9 +114,14 @@ public partial class MainWindow
                 throw new ArgumentException("Enter the owner token to connect.");
             if (value.Length > 0 && (value.Length < 32 || value.Any(char.IsWhiteSpace)))
                 throw new ArgumentException("Enter an owner token of at least 32 characters, without spaces.");
+            var id = accessId.Text.Trim();
+            var secret = accessSecret.Password.Trim();
+            if (id.Length > 0 && secret.Length == 0 && id == current.AccessClientId) secret = current.AccessClientSecret;
+            var access = Wire.Access(id, secret);
             workspace.Configure(current with
             {
-                Endpoint = endpoint, Token = value, DefaultList = list.SelectedValue as string ?? current.DefaultList
+                Endpoint = endpoint, Token = value, AccessClientId = access.Id, AccessClientSecret = access.Secret,
+                DefaultList = list.SelectedValue as string ?? current.DefaultList
             });
         })) AfterEdit();
     }
@@ -130,10 +141,10 @@ public partial class MainWindow
     private void Privacy()
     {
         var form = new Form(this, "Privacy & encryption", 395);
-        form.Note("The owner token, profile, tasks and pending edits are encrypted on this device using your Windows account (DPAPI). " +
+        form.Note("The owner token, Cloudflare Access service token, profile, tasks and pending edits are encrypted on this device using your Windows account (DPAPI). " +
             "Apps running as you can access this data.");
         form.Note("The server can read synced data. This is not end-to-end encryption. Do not put credentials in fields or links.");
-        form.Note("Disconnect in General settings to forget the token. Local tasks and pending edits remain on this PC.");
+        form.Note("Disconnect in General settings to forget the tokens. Local tasks and pending edits remain on this PC.");
         form.Run();
     }
 
