@@ -20,13 +20,15 @@ Where each copy lives:
 | --- | --- | --- |
 | `VERSION` | `26.12.1` | the source of truth |
 | Apple `MARKETING_VERSION` (`CFBundleShortVersionString`) | `26.12.1` | `scripts/version.py` (project.yml and project.pbxproj) |
-| Apple `CURRENT_PROJECT_VERSION` (`CFBundleVersion`) | `26.12.1` | `scripts/version.py`; release builds also pass it to `xcodebuild` |
+| Apple `CURRENT_PROJECT_VERSION` (`CFBundleVersion`) | `26.12.1` in downloads, `<run>.<attempt>` on TestFlight | `scripts/version.py`; CI passes it to `xcodebuild` |
 | Windows assembly, file and product versions | `26.12.1.0` / `26.12.1` | `windows/Directory.Build.props` reads `VERSION` at build time |
 | Windows `app.manifest` assembly identity | `26.12.1.0` | `scripts/version.py` |
 
 Windows assembly and MSIX versions need four parts, so the Windows copy adds `.0`.
-The build number equals the version, which keeps it increasing for TestFlight;
-publish a new `N` rather than rebuilding an uploaded version. The server image
+Direct-download builds use the version as their build number. TestFlight
+uploads use `<GitHub run number>.<run attempt>` (`scripts/version.py build`),
+because App Store Connect requires a higher `CFBundleVersion` for every upload,
+and on macOS across all versions. The server image
 (`ghcr.io/jaburges/toodle-do:latest`), the Home Assistant integration and the
 add-on are versioned separately and do not report the app version.
 
@@ -50,6 +52,9 @@ and on `main` when client, website or release files change. Nothing is published
   `Toodle-Do-<version>-iOS-unsigned.ipa` for sideloading.
 - **Windows app:** runs `windows/Tests` and publishes self-contained
   `Toodle-Do-<version>-Windows-x64.zip` and `-arm64.zip`.
+- **TestFlight iOS / TestFlight macOS:** archive each app for App Store
+  distribution with the TestFlight build number and check its identity,
+  versions and (macOS) sandbox entitlements. Uploading happens only on tags.
 
 The packages are kept as workflow artifacts on every run, so a pull request's
 builds can be downloaded from its Actions run.
@@ -83,9 +88,9 @@ are ad hoc signed (Gatekeeper's **Open Anyway**), Windows builds trigger
 SmartScreen, and iOS ships as an IPA for AltStore or Sideloadly. The README's
 [Download the apps](README.md#download-the-apps) section explains opening them.
 
-To also upload each iOS release to **TestFlight**, add these repository
-secrets (Settings → Secrets and variables → Actions). The `testflight` job is
-skipped while any of them is missing:
+To also upload each release to **TestFlight for iPhone and Mac**, add these
+repository secrets (Settings → Secrets and variables → Actions). Without them,
+tag runs still archive both apps but skip signing and uploading:
 
 | Secret | Value |
 | --- | --- |
@@ -93,9 +98,4 @@ skipped while any of them is missing:
 | `APP_STORE_CONNECT_ISSUER_ID` | The Issuer ID shown above the API keys list |
 | `APP_STORE_CONNECT_PRIVATE_KEY` | Full contents of the downloaded `AuthKey_<id>.p8` file |
 
-The job archives with the team from `Apple/project.yml`, lets Xcode create
-provisioning profiles and signing certificates through the API key, and
-uploads with `destination: upload`. The App Store Connect app record for
-`com.burgess.toodledo` (and the widget and App Group identifiers described in
-[docs/xcode-cloud.md](docs/xcode-cloud.md)) must exist first. Add internal
-testers in App Store Connect to receive builds.
+The one-time App Store Connect setup is in [docs/testflight.md](docs/testflight.md).

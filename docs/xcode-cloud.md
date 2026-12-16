@@ -73,6 +73,13 @@ certificate, recovery code, or GitHub token.
    and review privacy, encryption/export compliance and weather licensing before
    distribution. Do not mark encryption exempt without evaluating the vault.
 
+## TestFlight from GitHub Actions
+
+Tagged releases upload the iPhone and Mac apps to TestFlight from GitHub
+Actions, not Xcode Cloud, using an App Store Connect API key. The App Store
+Connect setup (universal purchase record, identifiers, API key, GitHub secrets
+and testers) is in [testflight.md](testflight.md).
+
 ## Existing Cloud workflow
 
 The **ToodlePhone → Default** workflow uses `Apple/ToodleDo.xcodeproj` in
