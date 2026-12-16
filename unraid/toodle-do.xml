@@ -2,16 +2,20 @@
 <Container version="2">
   <Name>Toodle-Do</Name>
   <Repository>ghcr.io/jaburges/toodle-do:latest</Repository>
-  <Registry>https://github.com/jaburges/Toodle-Do/pkgs/container/toodle-do</Registry>
+  <Registry>https://github.com/users/jaburges/packages/container/package/toodle-do</Registry>
   <Network>bridge</Network>
   <Privileged>false</Privileged>
   <Project>https://github.com/jaburges/Toodle-Do</Project>
   <Support>https://github.com/jaburges/Toodle-Do/issues</Support>
-  <Overview>Self-hosted Toodle-Do API. Build locally before the first image release. Prepare writable appdata for the image user and configure an owner token. Listens on host loopback only; use a TLS proxy for remote access.</Overview>
+  <ReadMe>https://github.com/jaburges/Toodle-Do/blob/main/docs/hosting.md#unraid</ReadMe>
+  <Icon>http://127.0.0.1:8765/icon.png</Icon>
+  <Overview>Self-hosted task sync, reminders and AI agent proposals for Toodle-Do. Connect the iPhone, Mac, Windows or Home Assistant client to the API, or give agents scoped access at /mcp. Data stays in local SQLite storage. API only; no browser dashboard.</Overview>
+  <Requires>Private GHCR image: sign in to ghcr.io on the Unraid host before adding or updating. Prepare appdata for UID:GID 10001:10001. Port 8765 is host-only; use a trusted HTTPS proxy for other devices.</Requires>
   <Category>Productivity:</Category>
   <ExtraParams>--publish=127.0.0.1:8765:8765/tcp --cap-drop=ALL --security-opt=no-new-privileges:true</ExtraParams>
   <Config Name="Database directory" Target="/data" Default="/mnt/user/appdata/toodle-do" Mode="rw" Description="Persistent local storage writable by the container user." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/toodle-do</Config>
-  <Config Name="Owner token" Target="TOODLE_TOKEN" Default="" Description="Private random value, at least 32 characters. Stored in the Unraid user template." Type="Variable" Display="always" Required="true" Mask="true"/>
+  <Config Name="Owner token" Target="TOODLE_TOKEN" Default="" Description="Generate with openssl rand -hex 32. Used by Toodle-Do clients, NOT your GitHub token. Saved unencrypted in the user template." Type="Variable" Display="always" Required="true" Mask="true"/>
   <Config Name="Time zone" Target="TOODLE_TZ" Default="UTC" Description="IANA time zone for the scheduler, e.g. America/Los_Angeles." Type="Variable" Display="always" Required="true" Mask="false">UTC</Config>
+  <Config Name="MCP proxy hosts" Target="TOODLE_MCP_HOSTS" Default="" Description="Optional comma-separated host names for agent connections through HTTPS, e.g. tasks.example.com. No scheme or path." Type="Variable" Display="advanced" Required="false" Mask="false"/>
   <Config Name="Database file" Target="TOODLE_DB" Default="/data/toodle.db" Description="SQLite path inside the data mount." Type="Variable" Display="advanced" Required="true" Mask="false">/data/toodle.db</Config>
 </Container>

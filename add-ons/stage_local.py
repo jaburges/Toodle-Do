@@ -23,6 +23,7 @@ def stage(destination: Path) -> None:
     for name in ("pyproject.toml", "uv.lock"):
         shutil.copyfile(backend / name, destination / name)
     (destination / "toodle").mkdir()
+    shutil.copyfile(backend / "toodle/icon.png", destination / "toodle/icon.png")
     for source in (backend / "toodle").glob("*.py"):
         shutil.copyfile(source, destination / "toodle" / source.name)
 

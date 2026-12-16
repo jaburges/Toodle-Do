@@ -1,0 +1,106 @@
+name: Publish private Toodle-Do backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - 'unraid/**'
+      - '.github/workflows/backend-image.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: toodle-do-ghcr
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'jaburges/Toodle-Do' && github.ref == 'refs/heads/main' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      IMAGE: ghcr.io/jaburges/toodle-do
+      PACKAGE: users/jaburges/packages/container/toodle-do
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check package visibility before publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # New GHCR packages default to private. Never push into an existing public package.
+          if metadata=$(gh api "$PACKAGE"); then
+            jq -e '.visibility == "private"' <<< "$metadata"
+          else
+            jq -e '.status == "404"' <<< "$metadata"
+          fi
+
+      - name: Test backend and template
+        run: |
+          pipx install uv==0.11.14
+          uv run --project backend --python 3.13 --locked python -m pytest -q backend/tests
+          uv run --no-project --with pytest --with pyyaml python -m pytest -q tests/ha/test_packaging.py
+          bash -n unraid/install.sh
+
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Publish a commit-tagged candidate
+        run: |
+          docker buildx build --platform linux/amd64,linux/arm64 \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.title=Toodle-Do" \
+            --label "org.opencontainers.image.description=Self-hosted task sync, reminders and agent MCP server" \
+            --metadata-file "$RUNNER_TEMP/image.json" \
+            --tag "$IMAGE:sha-$GITHUB_SHA" --push ./backend
+          digest=$(jq -er '."containerimage.digest"' "$RUNNER_TEMP/image.json")
+          echo "CANDIDATE=$IMAGE@$digest" >> "$GITHUB_ENV"
+
+      - name: Verify privacy and smoke-test both published architectures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "$PACKAGE" | jq -e '.visibility == "private"'
+          docker buildx imagetools inspect "$CANDIDATE" --raw > "$RUNNER_TEMP/index.json"
+          for arch in amd64 arm64; do
+            digest=$(jq -er --arg arch "$arch" '.manifests[] | select(.platform.os == "linux" and .platform.architecture == $arch) | .digest' "$RUNNER_TEMP/index.json")
+            export DOCKER_DEFAULT_PLATFORM="linux/$arch"
+            export TOODLE_TEST_IMAGE="$IMAGE@$digest"
+            docker pull --platform "$DOCKER_DEFAULT_PLATFORM" "$TOODLE_TEST_IMAGE"
+            uv run --project backend --python 3.13 --locked python backend/tests/docker_smoke.py
+          done
+
+      - name: Prepare the private Unraid kit
+        run: |
+          mkdir kit
+          cp unraid/{toodle-do.xml,install.sh,README.md} backend/toodle/icon.png kit/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Toodle-Do-Unraid
+          path: kit/
+          if-no-files-found: error
+
+      - name: Promote the tested image index to latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Rerunning an old workflow must not roll back the current release.
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          docker buildx imagetools create --tag "$IMAGE:latest" "$CANDIDATE"
+          docker buildx imagetools inspect "$IMAGE:latest"
+          test "$(docker buildx imagetools inspect "$IMAGE:latest" --format '{{.Manifest.Digest}}')" = "${CANDIDATE#*@}"
+          echo "Private multi-platform image: \`$CANDIDATE\`" >> "$GITHUB_STEP_SUMMARY"

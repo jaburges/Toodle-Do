@@ -38,6 +38,7 @@ def test_local_app_build_context(tmp_path):
     assert "ghcr.io/jaburges/toodle-do" not in dockerfile
     assert "COPY run.py" in dockerfile
     assert (target / "toodle/main.py").is_file()
+    assert (target / "toodle/icon.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
     assert not list(target.rglob("*.db"))
     assert not list(target.rglob(".venv"))
 
@@ -53,6 +54,10 @@ def test_local_and_registry_templates():
     assert image == "ghcr.io/jaburges/toodle-do:latest"
     assert image in (APP / "Dockerfile").read_text()
     assert "127.0.0.1:8765:8765" in template.findtext("ExtraParams")
+    assert template.findtext("Icon") == "http://127.0.0.1:8765/icon.png"
+    assert template.findtext("Privileged") == "false"
+    assert template.findtext("Overview") and template.findtext("ReadMe")
+    assert template.find("Config[@Target='TOODLE_MCP_HOSTS']") is not None
     assert template.find("Config[@Target='/data']").get("Mode") == "rw"
     token = template.find("Config[@Target='TOODLE_TOKEN']")
     assert token.get("Mask") == "true" and not token.text

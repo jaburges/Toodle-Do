@@ -1,4 +1,4 @@
-"""Manual local image test. Uses a disposable volume, random port and generated test secret."""
+"""Test a local or CI image with a disposable volume, random port and synthetic secret."""
 
 import os
 import secrets
@@ -20,6 +20,8 @@ def instance(volume, token):
         "run",
         "-d",
         "--pull=never",
+        "--cap-drop=ALL",
+        "--security-opt=no-new-privileges:true",
         "-p",
         "127.0.0.1::8765",
         "-v",
@@ -30,7 +32,7 @@ def instance(volume, token):
         "TOODLE_POLL_SECONDS=1",
         "-e",
         "TOODLE_QUIET_END=22:00",
-        "toodle-backend:local-test",
+        os.getenv("TOODLE_TEST_IMAGE", "toodle-backend:local-test"),
         env={**os.environ, "TOODLE_TOKEN": token},
     )
     try:
@@ -42,7 +44,7 @@ def instance(volume, token):
             trust_env=False,
             headers={"Authorization": f"Bearer {token}"},
         ) as client:
-            for _ in range(100):
+            for _ in range(300):
                 try:
                     if client.get("/health").status_code == 200:
                         break
@@ -51,6 +53,9 @@ def instance(volume, token):
                 time.sleep(0.1)
             else:
                 raise RuntimeError(docker("logs", container))
+            logo = client.get("/icon.png", headers={"Authorization": ""}).raise_for_status()
+            assert logo.headers["content-type"] == "image/png"
+            assert logo.content.startswith(b"\x89PNG\r\n\x1a\n")
             yield client
     finally:
         docker("stop", container)

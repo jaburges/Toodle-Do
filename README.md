@@ -32,7 +32,8 @@ the avatar → General settings. The landscape follows local time;
 2. Use a trusted HTTPS reverse proxy for other devices. A phone's localhost is
    not your Docker host. See [Compose, Unraid, Home Assistant app and HACS
    integration](docs/hosting.md) for setup, backups and source-build options.
-   The prebuilt registry image has not been published.
+   [Install on Unraid](unraid/README.md) with the private multi-platform
+   image `ghcr.io/jaburges/toodle-do:latest` and update from the Docker tab.
 3. On Apple platforms select **avatar → General settings → Sync server** and
    enter the base URL without `/v1` and your owner token. First sync uploads
    queued ordinary edits. Review [offline storage and conflicts](Apple/Store.md).
@@ -64,4 +65,5 @@ them to Siri, widgets or ordinary agents. A [paired Mac bridge](vault/README.md)
 can read an authorized projection with its own key. This is experimental and
 has not been independently audited. Do not rely on it as your only copy.
 
-Multi-user sharing, signed releases and automatic cloud builds are deferred.
+Multi-user sharing and signed releases are deferred. The backend publishes
+through GitHub Actions independently of Apple builds.

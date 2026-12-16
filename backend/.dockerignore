@@ -3,4 +3,5 @@
 !uv.lock
 !toodle/
 !toodle/*.py
+!toodle/icon.png
 **/__pycache__

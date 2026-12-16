@@ -12,7 +12,7 @@ from typing import Annotated, Literal
 from zoneinfo import ZoneInfo
 
 from fastapi import FastAPI, Header, HTTPException, Query, Request, Response
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 from starlette.routing import Route
 
 from . import alerts
@@ -82,6 +82,11 @@ def create_app(db: Database | None = None, *, scheduler=True) -> FastAPI:
         with db.connection() as conn:
             conn.execute("SELECT 1 FROM records LIMIT 1")
         return {"status": "ok"}
+
+    @app.get("/icon.png")
+    def icon():
+        # Docker Manager fetches the logo locally without GitHub credentials.
+        return FileResponse(Path(__file__).with_name("icon.png"), media_type="image/png")
 
     @app.get("/v1/agents")
     def agents(request: Request):

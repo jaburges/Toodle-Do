@@ -4,9 +4,14 @@ Choose **one** server: Docker Compose, Unraid, or the Home Assistant OS app
 (formerly add-on). Each has its own database and scheduler. The Home Assistant
 **integration** is a client for any of them; it does not start a server.
 
-The planned `ghcr.io/jaburges/toodle-do:latest` image is **not published yet**.
-All three hosts have a source-build path below. Start in the repository root.
-Use a private random owner token of at least 32 visible ASCII characters without
+The [private GHCR image](https://github.com/users/jaburges/packages/container/package/toodle-do)
+supports `linux/amd64` and `linux/arm64`. To pull it, sign in on the Docker
+host with `docker login ghcr.io -u YOUR_GITHUB_USERNAME` and use a classic
+GitHub token with `read:packages` at the password prompt. The account must
+have package access. Local source builds do not require a GitHub login.
+
+Start in the repository root. **Separately** from any registry credentials,
+use a private random owner token of at least 32 visible ASCII characters without
 spaces. Generate one with `openssl rand -hex 32` and save it in a password
 manager. Do not commit it, paste it into a URL, or share rendered Compose config.
 
@@ -27,7 +32,7 @@ This builds `toodle-do:local` from `backend/`, runs as UID:GID `10001:10001`,
 and persists SQLite at `/data/toodle.db` in `toodle-data`. Keep the Compose
 project name stable to reuse its volume. `TOODLE_PORT` changes only the host
 port. Stop with `docker compose down` **without** `-v`. Rebuild after updates.
-After publication, set `TOODLE_IMAGE=ghcr.io/jaburges/toodle-do:latest` (or a
+To use GHCR instead, set `TOODLE_IMAGE=ghcr.io/jaburges/toodle-do:latest` (or a
 verified immutable digest), then `docker compose pull` and
 `docker compose up -d --no-build --wait`.
 
@@ -41,30 +46,23 @@ docker buildx build --platform linux/amd64,linux/arm64 \
 ```
 
 The latter requires a local multi-platform builder with OCI export support.
-Test both architectures and publish a versioned image separately before a
-release; pin the app's base image and Unraid repository to a reviewed release.
+The [backend workflow](../.github/workflows/backend-image.yml) runs for
+backend, template or workflow changes on `main`, or manually on `main`.
+It publishes a `sha-<full-commit-SHA>` candidate, verifies package privacy,
+and smoke-tests both architectures before moving `latest` to that digest.
+Use a digest to pin a release; only installations following `latest` will
+receive subsequent releases through the Docker Manager update check.
 
 ## Unraid
 
-1. Build the native image above on the Unraid host, or build with
-   `docker buildx build --platform linux/amd64 --load -t toodle-do:local ./backend`
-   for an x86-64 host and transfer it via `docker save` / `docker load`.
-2. Create a **new** local appdata directory writable by `10001:10001`, e.g.
-   `install -d -m 0700 -o 10001 -g 10001 /mnt/user/appdata/toodle-do`.
-   Use local storage with SQLite locking, not a network mount.
-3. Copy `unraid/toodle-do.xml` to
-   `/boot/config/plugins/dockerMan/templates-user/my-Toodle-Do.xml`. In Docker
-   → Add Container select this user template. Before publication, replace
-   Repository with `toodle-do:local` and use the local image without a pull.
-   If your Docker Manager insists on pulling, run the Compose setup instead.
-4. Configure the owner token, time zone and `/data` mapping. The token is
-   masked in the UI, **not encrypted** in the saved template. Protect flash
-   backups. The host port is bound to loopback in Advanced → Extra Parameters.
-   Check `/health` on the host, restart and verify a test task survives.
+Follow the [Unraid installation and update guide](../unraid/README.md).
+The private Actions artifact includes the XML, logo, installer and instructions.
+Keep the `:latest` tag and use **Docker → Check for Updates → Update**.
+The image is updated independently of the saved host template.
 
 ## Home Assistant OS app
 
-**Before publication:** run the following on a development computer with
+**For a private registry**, run the following on a development computer with
 Python 3. The destination must not exist. This copies just the backend sources,
 lockfile and app wrapper into one Supervisor build context.
 
@@ -81,7 +79,7 @@ device; it needs access to the Python base image, uv and package index.
 To update, stage the new version in a fresh directory, replace the local app
 sources and rebuild. Do not copy a working database into the build context.
 
-**Once both this repository and the backend image are available:** add
+**Only if Supervisor can access both the repository and the image:** add
 `https://github.com/jaburges/Toodle-Do` to the app store's Repositories menu.
 Install Toodle-Do. The store builds `add-ons/toodle_do/Dockerfile` on top of
 the published backend. The local and repository apps have separate storage;
