@@ -1,0 +1,275 @@
+name: Clients
+
+# Pull requests and main build and test every client without publishing.
+# Pushing a tag v<VERSION> (for example v26.12.1) also publishes a GitHub Release.
+on:
+  pull_request:
+    paths: &client-paths
+      - 'Apple/**'
+      - 'vault/**'
+      - 'windows/**'
+      - 'site/**'
+      - 'scripts/**'
+      - 'tests/release/**'
+      - 'VERSION'
+      - '.github/workflows/clients.yml'
+  push:
+    branches: [main]
+    paths: *client-paths
+    tags: ['v[0-9]*.[0-9]*.[0-9]*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: clients-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  XCODE: /Applications/Xcode_27.2.app
+
+jobs:
+  version:
+    name: Version, release tooling and website
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      date: ${{ steps.version.outputs.date }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Check VERSION (and the tag on releases)
+        id: version
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: |
+          python3 scripts/version.py check $TAG
+          echo "version=$(python3 scripts/version.py)" >> "$GITHUB_OUTPUT"
+          echo "date=$(date -u +%Y-%m-%d)" >> "$GITHUB_OUTPUT"
+      - name: Test release tooling and website
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          pipx run --spec 'pytest>=8,<10' pytest -q tests/release
+          cd site
+          npm test
+          npm run build
+
+  macos:
+    name: macOS app
+    needs: version
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+      - name: Unit tests
+        run: |
+          xcodebuild test -project Apple/ToodleDo.xcodeproj -scheme 'Toodle-Do macOS' \
+            -destination 'platform=macOS' -derivedDataPath "$RUNNER_TEMP/test" \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= -quiet
+      - name: Build a universal, ad hoc signed app
+        run: |
+          xcodebuild build -project Apple/ToodleDo.xcodeproj -scheme 'Toodle-Do macOS' \
+            -configuration Release -destination 'generic/platform=macOS' -derivedDataPath "$RUNNER_TEMP/build" \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$VERSION" -quiet
+          app="$RUNNER_TEMP/build/Build/Products/Release/Toodle-Do.app"
+          codesign --verify --deep --strict "$app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Contents/Info.plist")" = "$VERSION"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' "$app/Contents/Info.plist")" = "$VERSION"
+          lipo -archs "$app/Contents/MacOS/Toodle-Do"
+          mkdir dist
+          ditto -c -k --sequesterRsrc --keepParent "$app" "dist/Toodle-Do-$VERSION-macOS.zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Toodle-Do-macOS
+          path: dist/
+          if-no-files-found: error
+
+  ios:
+    name: iOS app
+    needs: version
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+      - name: Build for devices without a signing team
+        run: |
+          xcodebuild build -project Apple/ToodleDo.xcodeproj -scheme 'Toodle-Do iOS' \
+            -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/build" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM= \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$VERSION" -quiet
+      - name: Package an IPA for sideloading
+        run: |
+          app="$RUNNER_TEMP/build/Build/Products/Release-iphoneos/Toodle-Do.app"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$app/Info.plist")" = "$VERSION"
+          # AltStore and Sideloadly re-sign with the user's Apple ID and keep the
+          # App Group from these ad hoc entitlements.
+          find "$app" -depth \( -name '*.framework' -o -name '*.dylib' \) -exec codesign --force --sign - {} \;
+          for widget in "$app"/PlugIns/*.appex; do
+            codesign --force --sign - --entitlements Apple/Config/Widget.entitlements "$widget"
+          done
+          codesign --force --sign - --entitlements Apple/Config/Phone.entitlements "$app"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload" dist
+          cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry "$GITHUB_WORKSPACE/dist/Toodle-Do-$VERSION-iOS-unsigned.ipa" Payload)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Toodle-Do-iOS
+          path: dist/
+          if-no-files-found: error
+
+  windows:
+    name: Windows app
+    needs: version
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_NOLOGO: '1'
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+      - name: Tests
+        run: dotnet run --project windows/Tests -c Release
+      - name: Publish self-contained x64 and ARM64 builds
+        run: |
+          New-Item -ItemType Directory dist | Out-Null
+          foreach ($arch in 'x64', 'arm64') {
+            $name = "Toodle-Do-$env:VERSION-Windows-$arch"
+            dotnet publish windows/ToodleDo -c Release -r "win-$arch" --self-contained true -o "out/$name"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $file = (Get-Item "out/$name/ToodleDo.exe").VersionInfo
+            if ($file.FileVersion -ne "$env:VERSION.0" -or $file.ProductVersion -ne $env:VERSION) {
+              throw "ToodleDo.exe reports $($file.FileVersion) / $($file.ProductVersion), expected $env:VERSION"
+            }
+            Compress-Archive -Path "out/$name" -DestinationPath "dist/$name.zip"
+          }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Toodle-Do-Windows
+          path: dist/
+          if-no-files-found: error
+
+  testflight:
+    name: TestFlight upload (when configured)
+    needs: [version, ios]
+    if: github.ref_type == 'tag' && github.repository == 'jaburges/Toodle-Do'
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      ASC_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+    steps:
+      - name: Skip without App Store Connect secrets
+        if: env.ASC_KEY_ID == '' || env.ASC_ISSUER_ID == '' || env.ASC_PRIVATE_KEY == ''
+        run: echo "::notice::TestFlight skipped. Add the APP_STORE_CONNECT_* secrets to upload iOS builds."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.ASC_KEY_ID != '' && env.ASC_ISSUER_ID != '' && env.ASC_PRIVATE_KEY != ''
+        with:
+          persist-credentials: false
+      - name: Archive, sign with the team and upload to TestFlight
+        if: env.ASC_KEY_ID != '' && env.ASC_ISSUER_ID != '' && env.ASC_PRIVATE_KEY != ''
+        run: |
+          sudo xcode-select -s "$XCODE"
+          key="$RUNNER_TEMP/AuthKey.p8"
+          (umask 077; printf '%s\n' "$ASC_PRIVATE_KEY" > "$key")
+          team=$(sed -n 's/^ *DEVELOPMENT_TEAM: *//p' Apple/project.yml)
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$key"
+                -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+          xcodebuild archive -project Apple/ToodleDo.xcodeproj -scheme 'Toodle-Do iOS' \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/ToodleDo.xcarchive" DEVELOPMENT_TEAM="$team" \
+            MARKETING_VERSION="$VERSION" CURRENT_PROJECT_VERSION="$VERSION" "${auth[@]}" -quiet
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>teamID</key><string>$team</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/ToodleDo.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" "${auth[@]}"
+          echo "Uploaded Toodle-Do $VERSION to App Store Connect for TestFlight." >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove the API key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/AuthKey.p8"
+
+  release:
+    name: Publish GitHub Release
+    needs: [version, macos, ios, windows]
+    if: github.ref_type == 'tag' && github.repository == 'jaburges/Toodle-Do'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      DATE: ${{ needs.version.outputs.date }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: Toodle-Do-*
+          merge-multiple: true
+          path: dist
+      - name: Write checksums and notes
+        run: |
+          (cd dist && sha256sum -- * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          readme="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY#download-the-apps"
+          cat > notes.md <<NOTES
+          Toodle-Do $VERSION, released $DATE.
+
+          | Device | Download |
+          | --- | --- |
+          | Mac (macOS 26 or later, Apple silicon and Intel) | Toodle-Do-$VERSION-macOS.zip |
+          | Windows 10/11 (x64) | Toodle-Do-$VERSION-Windows-x64.zip |
+          | Windows on Arm | Toodle-Do-$VERSION-Windows-arm64.zip |
+          | iPhone (iOS 26 or later), sideload with AltStore or Sideloadly | Toodle-Do-$VERSION-iOS-unsigned.ipa |
+
+          These builds are not signed by Apple or Microsoft yet. See [how to open them]($readme).
+          Verify downloads with SHA256SUMS.txt.
+
+          NOTES
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "Toodle-Do $VERSION ($DATE)" --notes "$(cat notes.md)" --generate-notes
