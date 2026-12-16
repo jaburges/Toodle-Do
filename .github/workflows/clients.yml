@@ -79,8 +79,16 @@ jobs:
       - name: Unit tests
         run: |
           xcodebuild test -project Apple/ToodleDo.xcodeproj -scheme 'Toodle-Do macOS' \
-            -destination 'platform=macOS' -derivedDataPath "$RUNNER_TEMP/test" \
+            -destination 'platform=macOS,arch=arm64' -derivedDataPath "$RUNNER_TEMP/test" \
+            -resultBundlePath "$RUNNER_TEMP/tests.xcresult" \
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= -quiet
+      - name: Test results
+        if: always()
+        run: |
+          xcrun xcresulttool get test-results tests --path "$RUNNER_TEMP/tests.xcresult" |
+            jq -r '.. | objects | select(.nodeType? == "Test Case") | "\(.result)  \(.name)"' | tee "$RUNNER_TEMP/tests.txt"
+          test -s "$RUNNER_TEMP/tests.txt"
+          ! grep -vE '^(Passed|Skipped)' "$RUNNER_TEMP/tests.txt"
       - name: Build a universal, ad hoc signed app
         run: |
           xcodebuild build -project Apple/ToodleDo.xcodeproj -scheme 'Toodle-Do macOS' \
